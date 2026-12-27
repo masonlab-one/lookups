@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out-tsc/
+coverage/
+*.tgz
+.idea/
+.vscode/
+temp/
+.angular/
+LICENSE-MIT
+LICENSE-APACHE
+NOTICE

@@ -1,0 +1,44 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    # One pull request a week for every NuGet update, so related bumps (xunit.v3 and its runner) land together.
+    groups:
+      nuget:
+        patterns: ["*"]
+    # Pinned per target framework: the net10.0 line must stay on 10.x, so major bumps are done by hand.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.OpenApi"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.TestHost"
+        update-types: ["version-update:semver-major"]
+      # The libraries ask for the lowest version of each abstraction, so apps choose their own; never bumped here.
+      - dependency-name: "Microsoft.Extensions.Caching.Abstractions"
+      - dependency-name: "Microsoft.Extensions.DependencyInjection.Abstractions"
+      - dependency-name: "Microsoft.Extensions.Options"
+      - dependency-name: "Microsoft.Extensions.Caching.Hybrid"
+        update-types: ["version-update:semver-major"]
+  # The Angular package in npm/: one pull request a week for every npm update.
+  - package-ecosystem: npm
+    directory: /npm
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      # Type definitions follow the Node.js major CI and releases run on (24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # @angular/build pins the TypeScript minor it supports, so TypeScript moves with Angular, not on its own.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]

@@ -1,0 +1,87 @@
+# Enum sets
+
+_Step 3 of 9 in the [reading order](../README.md#reading-order)._
+
+`AddEnum<TEnum>(key)` serves a C# enum as a set, so the front end never keeps its own copy.
+
+```csharp
+public enum FileKind
+{
+    Csv = 1,
+    Xlsx = 2,
+    PdfReport = 3,
+
+    [Obsolete("Use PdfReport.")]
+    Pdf = 4,
+}
+
+builder.Services.AddLookups()
+    .AddEnum<FileKind>("file-kind", labels: new Dictionary<string, string> { ["Csv"] = "CSV", ["Xlsx"] = "Excel" });
+```
+
+```json
+{ "key": "file-kind", "entries": [
+  { "value": "1", "name": "Csv", "label": "CSV" },
+  { "value": "2", "name": "Xlsx", "label": "Excel" },
+  { "value": "3", "name": "PdfReport", "label": "Pdf Report" }
+] }
+```
+
+## How each entry is made
+
+```mermaid
+flowchart TD
+    A[Public fields of TEnum] --> B{Marked Obsolete or isRetired?}
+    B -- yes --> X[Left out, number stays reserved]
+    B -- no --> C[value = number, name = C# name]
+    C --> D[label = Humanize name]
+    D --> E{labels has the name?}
+    E -- yes --> F[label replaced]
+    E -- no --> G[label kept]
+    F --> H[attributes from the attributes function, empty map stored as none]
+    G --> H
+    H --> I[Ordered by number, then name]
+```
+
+- **Value** is the member's number as text, because that is what most APIs store and send.
+- **Name** is the C# name. Branch on it in client code (`entry.name === 'Csv'`): it survives a relabel.
+- **Label** is the name split into words, keeping acronym runs whole: `DateTime` reads "Date Time", `URLPath` reads
+  "URL Path". The `labels` map overrides it by name.
+- **Order** is by number, then name, so moving members around in the source never changes the ETag.
+- **Aliases** (`Navy = Blue`) are separate entries with the same value; `lookupLabel` in Angular shows the first.
+
+## Retired members
+
+A member marked `[Obsolete]` is left out of the set. Old rows that still hold its number keep working on the server,
+but nobody can pick it again. To retire members without `[Obsolete]`, pass `isRetired`:
+
+```csharp
+.AddEnum<Plan>("plan", isRetired: plan => plan is Plan.Legacy2019 or Plan.Legacy2021)
+```
+
+A screen that must still show the old label for an existing row can fall back to the value:
+`lookups.label('plan', row.plan, 'Retired plan')`.
+
+## Attributes
+
+Give entries facets the client needs, such as a badge colour:
+
+```csharp
+.AddEnum<Priority>("priority", attributes: priority => priority switch
+{
+    Priority.High => new Dictionary<string, string> { ["colour"] = "red" },
+    _ => null,
+})
+```
+
+Entries without attributes omit the `attributes` property in JSON, and add nothing to the ETag.
+
+## Without the builder
+
+`EnumLookups.From<TEnum>()`, `EnumLookups.Relabel(entries, labels)` and `EnumLookups.Humanize(name)` are public, for a
+provider of your own that mixes enum and table sets.
+
+## Previous and next
+
+- Previous: [The catalogue and its ETag](catalogue-and-etag.md)
+- Next: [Scoped sets](scoped-sets.md)

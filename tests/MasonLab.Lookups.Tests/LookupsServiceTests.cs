@@ -1,0 +1,185 @@
+using Microsoft.Extensions.DependencyInjection;
+
+namespace MasonLab.Lookups.Tests;
+
+public sealed class LookupsServiceTests
+{
+    private static ServiceProvider Build(Action<LookupsBuilder> configure, bool cache = true)
+    {
+        var services = new ServiceCollection();
+        if (cache)
+        {
+            services.AddHybridCache();
+        }
+
+        configure(services.AddLookups());
+        return services.BuildServiceProvider();
+    }
+
+    private static ILookups Lookups(ServiceProvider provider) =>
+        provider.CreateScope().ServiceProvider.GetRequiredService<ILookups>();
+
+    [Fact]
+    public async Task The_catalogue_merges_providers_ordered_by_key()
+    {
+        using var provider = Build(lookups => lookups
+            .AddEnum<FileKind>("fileKind", new Dictionary<string, string> { ["Csv"] = "CSV" })
+            .AddEnum<Colour>("colour"));
+        var catalogue = await Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(["colour", "fileKind"], catalogue.Sets.Select(set => set.Key));
+        Assert.Equal("CSV", catalogue.Find("fileKind")!.Entries[0].Label);
+    }
+
+    [Fact]
+    public async Task A_key_served_twice_fails_loudly()
+    {
+        using var provider = Build(lookups => lookups.AddEnum<Colour>("colour").AddEnum<FileKind>("Colour"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Two_providers_with_one_key_fail_loudly()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<ILookupProvider>(new CountingProvider("status"));
+        services.AddSingleton<ILookupProvider>(new CountingProvider("STATUS"));
+        services.AddLookups();
+        await using var provider = services.BuildServiceProvider();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken));
+        Assert.Contains("status", error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Sets_come_back_in_the_order_asked_under_the_whole_catalogue_etag()
+    {
+        using var provider = Build(lookups => lookups.AddEnum<Colour>("colour").AddEnum<FileKind>("fileKind"));
+        var lookups = Lookups(provider);
+        var whole = await lookups.GetCatalogueAsync(TestContext.Current.CancellationToken);
+
+        var result = await lookups.GetSetsAsync(["FILEKIND", "colour", "fileKind"], TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(["fileKind", "colour"], result.Catalogue!.Sets.Select(set => set.Key));
+        Assert.Equal(whole.ETag, result.Catalogue.ETag);
+    }
+
+    [Fact]
+    public async Task Unknown_keys_are_named()
+    {
+        using var provider = Build(lookups => lookups.AddEnum<Colour>("colour"));
+
+        var result = await Lookups(provider).GetSetsAsync(["colour", "size", "weight"], TestContext.Current.CancellationToken);
+
+        Assert.Equal(LookupError.UnknownKey, result.Error);
+        Assert.Equal(["size", "weight"], result.Keys);
+    }
+
+    [Fact]
+    public async Task A_cached_set_is_read_once_until_invalidated()
+    {
+        var counting = new CountingProvider("status");
+        var services = new ServiceCollection();
+        services.AddHybridCache();
+        services.AddSingleton<ILookupProvider>(counting);
+        services.AddLookups();
+        await using var provider = services.BuildServiceProvider();
+        var cancellation = TestContext.Current.CancellationToken;
+
+        var first = await Lookups(provider).GetCatalogueAsync(cancellation);
+        await Lookups(provider).GetCatalogueAsync(cancellation);
+        Assert.Equal(1, counting.Reads);
+
+        counting.Label = "Two";
+        await Lookups(provider).InvalidateAsync("STATUS", cancellation);
+        var second = await Lookups(provider).GetCatalogueAsync(cancellation);
+
+        Assert.Equal(2, counting.Reads);
+        Assert.Equal("Two", second.Sets[0].Entries[0].Label);
+        Assert.NotEqual(first.ETag, second.ETag);
+    }
+
+    [Fact]
+    public async Task Without_a_cache_every_read_asks_the_provider()
+    {
+        var counting = new CountingProvider("status");
+        var services = new ServiceCollection();
+        services.AddSingleton<ILookupProvider>(counting);
+        services.AddLookups();
+        await using var provider = services.BuildServiceProvider();
+
+        await Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken);
+        await Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken);
+        await Lookups(provider).InvalidateAsync("status", TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, counting.Reads);
+    }
+
+    [Fact]
+    public async Task Scoped_sets_need_a_scope()
+    {
+        using var provider = Build(lookups => lookups.AddScopedProvider<TeamProvider>());
+
+        var result = await Lookups(provider).GetScopedSetsAsync(["team"], TestContext.Current.CancellationToken);
+
+        Assert.Equal(LookupError.NoScope, result.Error);
+    }
+
+    [Fact]
+    public async Task Scoped_sets_are_read_and_cached_per_scope()
+    {
+        var teams = new TeamProvider();
+        var services = new ServiceCollection();
+        services.AddHybridCache();
+        services.AddSingleton<IScopedLookupProvider>(teams);
+        string? current = "org-1";
+        services.AddLookups().AddScope(_ => current);
+        await using var provider = services.BuildServiceProvider();
+        var cancellation = TestContext.Current.CancellationToken;
+
+        var one = await Lookups(provider).GetScopedSetsAsync(["ledger", "team"], cancellation);
+        await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+        current = "org-2";
+        var two = await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+
+        Assert.Equal(["ledger", "team"], one.Catalogue!.Sets.Select(set => set.Key));
+        Assert.Equal("team-org-1", one.Catalogue.Find("team")!.Entries[0].Name);
+        Assert.Equal("team-org-2", two.Catalogue!.Sets[0].Entries[0].Name);
+        Assert.Equal(3, teams.Reads);
+
+        await Lookups(provider).InvalidateScopedAsync("team", "org-2", cancellation);
+        await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+        Assert.Equal(4, teams.Reads);
+
+        await Lookups(provider).InvalidateScopedAsync("team", cancellationToken: cancellation);
+        current = "org-1";
+        await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+        Assert.Equal(5, teams.Reads);
+    }
+
+    [Fact]
+    public async Task Scoped_keys_are_checked_before_the_scope()
+    {
+        using var provider = Build(lookups => lookups.AddScopedProvider<TeamProvider>().AddScope<TestScope>());
+
+        var result = await Lookups(provider).GetScopedSetsAsync(["nope"], TestContext.Current.CancellationToken);
+
+        Assert.Equal(LookupError.UnknownKey, result.Error);
+    }
+
+    [Fact]
+    public void All_keys_lists_shared_and_scoped_keys_once()
+    {
+        using var provider = Build(lookups => lookups.AddEnum<Colour>("colour").AddScopedProvider<TeamProvider>());
+
+        Assert.Equal(["colour", "ledger", "team"], Lookups(provider).AllKeys());
+    }
+
+    [Fact]
+    public void A_malformed_enum_key_is_refused_at_registration() =>
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddLookups().AddEnum<Colour>("1colour"));
+}

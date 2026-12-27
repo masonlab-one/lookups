@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MasonLab.Lookups/MasonLab.Lookups.csproj" />
+    <Project Path="src/MasonLab.Lookups.AspNetCore/MasonLab.Lookups.AspNetCore.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MasonLab.Lookups.Tests/MasonLab.Lookups.Tests.csproj" />
+  </Folder>
+</Solution>

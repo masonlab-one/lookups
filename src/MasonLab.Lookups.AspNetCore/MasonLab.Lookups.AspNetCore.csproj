@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Lookups.AspNetCore</PackageId>
+    <Description>Minimal API endpoints for MasonLab.Lookups: GET /lookups and /lookups/{keys} with a strong ETag and 304 replies, a per-scope route for tenant sets, problem details for unknown keys, and an OpenAPI transformer that lists the registered keys so generated clients type them.</Description>
+    <PackageTags>lookups;reference-data;dropdown;aspnetcore;minimal-api;etag;openapi;multi-tenant</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" PrivateAssets="none" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Lookups/MasonLab.Lookups.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Lookups.Tests" />
+  </ItemGroup>
+</Project>

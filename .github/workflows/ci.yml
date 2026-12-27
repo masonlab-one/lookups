@@ -1,0 +1,84 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  # The job name is the required status check in the branch ruleset: keep it `dotnet`.
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package links point at the docs site
+        run: |
+          grep -q "<PackageProjectUrl>https://docs.masonlab.one/packages/lookups/</PackageProjectUrl>" Directory.Build.props || { echo "::error::PackageProjectUrl in Directory.Build.props must be https://docs.masonlab.one/packages/lookups/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/lookups/" README.md || { echo "::error::README.md must link https://docs.masonlab.one/packages/lookups/"; exit 1; }
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet test -c Release
+      - run: dotnet format --verify-no-changes
+      - run: dotnet pack -c Release -o artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/*nupkg
+
+  # The Angular package in npm/. A job of its own, so the required check above stays `dotnet`.
+  node:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: npm
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package links point at the docs site
+        run: |
+          grep -q '"homepage": "https://docs.masonlab.one/packages/lookups/"' lib/package.json || { echo "::error::homepage in npm/lib/package.json must be https://docs.masonlab.one/packages/lookups/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/lookups/" README.md || { echo "::error::npm/README.md must link https://docs.masonlab.one/packages/lookups/"; exit 1; }
+          grep -q '"homepage": "https://docs.masonlab.one/packages/lookups/"' core/package.json || { echo "::error::homepage in npm/core/package.json must be https://docs.masonlab.one/packages/lookups/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/lookups/" core/README.md || { echo "::error::npm/core/README.md must link https://docs.masonlab.one/packages/lookups/"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: npm/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run api
+      - run: npm run lint:package
+      # Both packages: the framework-free core from core/, the Angular one from dist/ (npm run build builds both).
+      - run: mkdir -p artifacts && npm pack ./dist --pack-destination artifacts && npm pack -w core --pack-destination artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: npm/artifacts/*.tgz
+
+  # The Angular package supports every major in its peer range; run its tests on each older one too.
+  compat:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: [20, 21]
+    name: compat (Angular ${{ matrix.angular }})
+    defaults:
+      run:
+        working-directory: npm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/use-angular.mjs ${{ matrix.angular }}
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
