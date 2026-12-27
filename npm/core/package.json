@@ -1,0 +1,52 @@
+{
+  "name": "@masonlab/lookups",
+  "version": "0.1.0",
+  "description": "Lookup sets for any JavaScript app: every dropdown's options and every badge's label from one catalogue, fetched once and revalidated by ETag, plus per-tenant sets that reset when the tenant changes. Works with fetch, React, Vue, Svelte and any HTTP client.",
+  "keywords": [
+    "lookups",
+    "reference-data",
+    "dropdown",
+    "select-options",
+    "enum",
+    "etag",
+    "multi-tenant",
+    "fetch"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "author": "MasonLab",
+  "homepage": "https://docs.masonlab.one/packages/lookups/",
+  "bugs": "https://github.com/masonlab-one/lookups/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masonlab-one/lookups.git",
+    "directory": "npm/core"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/public-api.d.ts",
+      "default": "./dist/public-api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "api": "api-extractor run -c api-extractor.json",
+    "api:update": "api-extractor run --local -c api-extractor.json",
+    "lint:package": "publint --strict && attw --pack . --profile esm-only",
+    "prepack": "node scripts/copy-licences.mjs"
+  }
+}

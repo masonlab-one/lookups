@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Lookups</PackageId>
+    <Description>One catalogue for every dropdown, filter and badge: lookup sets from enums and your own providers, merged under one strong ETag, cached with HybridCache, and per-tenant sets cached per scope. Pair with MasonLab.Lookups.AspNetCore for the endpoints and @masonlab/ng-lookups for Angular.</Description>
+    <PackageTags>lookups;reference-data;dropdown;select-options;enum;etag;hybridcache;multi-tenant;aspnetcore</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Lookups.Tests" />
+  </ItemGroup>
+</Project>

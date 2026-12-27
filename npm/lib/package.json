@@ -1,0 +1,43 @@
+{
+  "name": "@masonlab/ng-lookups",
+  "version": "0.1.0",
+  "description": "Angular signal stores for lookup sets: every dropdown's options and labels from one catalogue, fetched once and revalidated by ETag, plus per-tenant sets that reset when the tenant changes.",
+  "keywords": [
+    "angular",
+    "signals",
+    "lookups",
+    "reference-data",
+    "dropdown",
+    "select-options",
+    "enum",
+    "etag",
+    "multi-tenant"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "author": "MasonLab",
+  "homepage": "https://docs.masonlab.one/packages/lookups/",
+  "bugs": "https://github.com/masonlab-one/lookups/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masonlab-one/lookups.git",
+    "directory": "npm"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=20.0.0 <23.0.0",
+    "@angular/core": ">=20.0.0 <23.0.0",
+    "@angular/router": ">=20.0.0 <23.0.0",
+    "rxjs": "^7.4.0"
+  },
+  "dependencies": {
+    "@masonlab/lookups": "^0.1.0",
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

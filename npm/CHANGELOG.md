@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to `@masonlab/ng-lookups` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-27
+
+### Added
+
+- First release, for Angular 20 to 22: `provideLookups`, `LookupStore` and `injectLookups` (the shared catalogue,
+  revalidated by ETag), `ScopedLookupStore` and `injectScopedLookups` (per-scope sets that reset when the scope
+  changes), and `httpClientTransport`. Built on `@masonlab/lookups`, whose types and `lookupLabel` and
+  `lookupOptions` helpers it re-exports.
