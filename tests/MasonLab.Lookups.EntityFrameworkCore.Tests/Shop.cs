@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MasonLab.Lookups.EntityFrameworkCore.Tests;
@@ -14,13 +15,20 @@ public sealed class Shop : IAsyncDisposable
         Action<LookupsBuilder, Shop>? tables = null,
         bool invalidation = true,
         bool cache = true,
-        ContextKind kind = ContextKind.Scoped)
+        ContextKind kind = ContextKind.Scoped,
+        bool allowAmbientTransactions = false)
     {
         _connection.Open();
         var services = new ServiceCollection();
         void Options(IServiceProvider provider, DbContextOptionsBuilder options)
         {
             options.UseSqlite(_connection);
+            if (allowAmbientTransactions)
+            {
+                // SQLite does not enlist in a TransactionScope; the tests only check when the set is evicted.
+                options.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.AmbientTransactionWarning));
+            }
+
             if (invalidation)
             {
                 options.AddLookupInvalidation(provider);

@@ -17,6 +17,17 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 - `InvalidateAsync(key)` also evicts the scoped set of that key for every scope, so one call clears a key everywhere.
 
+### Fixed
+
+- `MasonLab.Lookups.EntityFrameworkCore`: a save inside a transaction opened with `BeginTransaction` is now evicted
+  when the transaction commits, not when `SaveChanges` returns, so a read between the save and the commit can no
+  longer cache the old rows again. A rollback evicts nothing. A save inside a `TransactionScope` is evicted when the
+  scope completes. A transaction passed in with `UseTransaction` is evicted at the save and again at a commit made
+  through EF Core. The package now depends on `Microsoft.EntityFrameworkCore.Relational`; non-relational providers
+  still evict when `SaveChanges` returns.
+- A synchronous `SaveChanges` or commit evicts with no synchronization context, so a cache that completes
+  asynchronously cannot deadlock the calling thread.
+
 ### Documentation
 
 - The README says why `MasonLab.Lookups` lists no dependencies on .NET 11.

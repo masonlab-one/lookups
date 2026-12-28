@@ -19,8 +19,9 @@ than picking one, because which one won would depend on registration order.
 
 The set is cached. Call `InvalidateAsync(key)` (or `InvalidateScopedAsync`) after the write. For a set registered with
 `AddTable`, check that the context has `AddLookupInvalidation(services)`, and that the write went through `SaveChanges`:
-`ExecuteUpdate`, `ExecuteDelete`, raw SQL and saves inside your own transaction need
-`ITableLookups.InvalidateAsync<TEntity>()` (see [Table sets](flows/table-sets.md)). With several servers and
+`ExecuteUpdate`, `ExecuteDelete`, raw SQL and saves inside a transaction of a non-relational provider need
+`ITableLookups.InvalidateAsync<TEntity>()` (see [Table sets](flows/table-sets.md)). A save inside a transaction you
+opened is evicted only when it commits: until then the old set is served, as it should be. With several servers and
 no backplane, others keep the old set until `CacheDuration` passes (see [Caching and eviction](flows/caching.md)).
 
 ## Every request returns 200, never 304
