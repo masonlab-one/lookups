@@ -1,6 +1,6 @@
 # API reference
 
-_Step 8 of 9 in the [reading order](README.md#reading-order)._
+_Step 10 of 11 in the [reading order](README.md#reading-order)._
 
 ## MasonLab.Lookups
 
@@ -81,6 +81,32 @@ Namespace `MasonLab.Lookups`.
 | `EnumLookups.Relabel(entries, labels)` | The entries with labels replaced by name. |
 | `EnumLookups.Humanize(name)` | `DateTime` to "Date Time", `URLPath` to "URL Path". |
 
+## MasonLab.Lookups.EntityFrameworkCore
+
+Namespace `MasonLab.Lookups.EntityFrameworkCore`. See [Table sets](flows/table-sets.md).
+
+### TableLookupsBuilderExtensions
+
+| Member | What it does |
+| --- | --- |
+| `AddTable<TContext, TEntity>(string key, Expression<Func<TEntity, object?>> value, Expression<Func<TEntity, string?>> name, Expression<Func<TEntity, string?>> label, Func<IQueryable<TEntity>, IQueryable<TEntity>>? query = null)` | Serves `TEntity` rows of `TContext` as the set `key`, one entry per row. Unordered queries are ordered by name, then value. Registers `ITableLookups` (scoped). Throws `ArgumentException` for a malformed key. |
+| `AddTableEntries<TContext, TEntity>(string key, Expression<Func<TEntity, LookupEntry>> select, Func<IQueryable<TEntity>, IQueryable<TEntity>>? query = null)` | The same with a projection of your own, for entries with attributes. |
+
+A key registered twice, ignoring case, throws `InvalidOperationException` at first use.
+
+### LookupDbContextOptionsBuilderExtensions
+
+| Member | What it does |
+| --- | --- |
+| `AddLookupInvalidation(this DbContextOptionsBuilder options, IServiceProvider services)` | Adds the interceptor that evicts table sets after a successful `SaveChanges` that added, changed or deleted their rows. Throws `InvalidOperationException` when no table set is registered. |
+
+### ITableLookups
+
+| Member | What it does |
+| --- | --- |
+| `KeysFor<TEntity>()` | The keys of every table set over `TEntity` or one of its base types, ordered. |
+| `InvalidateAsync<TEntity>(ct)` | Evicts those sets. For `ExecuteUpdate`, `ExecuteDelete`, raw SQL and saves inside your own transaction. |
+
 ## MasonLab.Lookups.AspNetCore
 
 Namespace `MasonLab.Lookups.AspNetCore`.
@@ -125,7 +151,24 @@ Re-exports the types and the two helpers above.
 | `LOOKUPS_CONFIG` | The injection token holding the options. |
 | `LookupsOptions` | The options type. |
 
+## Dart packages
+
+Library `masonlab_lookups`, exported again by `masonlab_lookups_http` and `masonlab_lookups_dio`. See
+[Dart and Flutter](flows/dart.md).
+
+| Member | What it does |
+| --- | --- |
+| `LookupClient(url, transport:)` | The shared catalogue: `load()`, `loaded`, `error`, `eTag`, `keys`, `entries`, `label`, `options`, `enumOptions`, `subscribe`, `changes`, `dispose`. |
+| `ScopedLookupClient(url, scope:, transport:)` | A scope's own sets: `load(keys)`, `scope`, `error`, `entries`, `label`, `options`, `enumOptions`, `forget(keys)`, `reset(scope)`, `subscribe`, `changes`, `dispose`. |
+| `LookupCatalogue`, `LookupSet`, `LookupEntry` | The JSON the server sends; `fromJson` throws `FormatException` on another shape. Entries compare by value, name, label and attributes. |
+| `lookupLabel(entries, value, fallback:)` | The label for a value or name; an enum by its name. |
+| `lookupOptions(entries, by:)`, `LookupOption`, `LookupOptionValue` | Entries as dropdown options, bound by value or by name. |
+| `LookupTransport`, `LookupRequest` | `Future<LookupCatalogue?> Function(LookupRequest)`: null on `304`. |
+| `LookupRequestException` | A status other than 2xx or 304: `status`, `url`. |
+| `httpLookupTransport({client, headers})` | In `masonlab_lookups_http`. |
+| `dioLookupTransport(dio)` | In `masonlab_lookups_dio`. |
+
 ## Previous and next
 
-- Previous: [Any JavaScript app](flows/javascript.md)
+- Previous: [Dart and Flutter](flows/dart.md)
 - Next: [Troubleshooting and FAQ](troubleshooting.md)

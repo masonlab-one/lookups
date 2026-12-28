@@ -1,0 +1,9 @@
+#nullable enable
+MasonLab.Lookups.EntityFrameworkCore.ITableLookups
+MasonLab.Lookups.EntityFrameworkCore.ITableLookups.InvalidateAsync<TEntity>(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Lookups.EntityFrameworkCore.ITableLookups.KeysFor<TEntity>() -> System.Collections.Generic.IReadOnlyList<string!>!
+MasonLab.Lookups.EntityFrameworkCore.LookupDbContextOptionsBuilderExtensions
+MasonLab.Lookups.EntityFrameworkCore.TableLookupsBuilderExtensions
+static MasonLab.Lookups.EntityFrameworkCore.LookupDbContextOptionsBuilderExtensions.AddLookupInvalidation(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! options, System.IServiceProvider! services) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!
+static MasonLab.Lookups.EntityFrameworkCore.TableLookupsBuilderExtensions.AddTable<TContext, TEntity>(this MasonLab.Lookups.LookupsBuilder! builder, string! key, System.Linq.Expressions.Expression<System.Func<TEntity!, object?>!>! value, System.Linq.Expressions.Expression<System.Func<TEntity!, string?>!>! name, System.Linq.Expressions.Expression<System.Func<TEntity!, string?>!>! label, System.Func<System.Linq.IQueryable<TEntity!>!, System.Linq.IQueryable<TEntity!>!>? query = null) -> MasonLab.Lookups.LookupsBuilder!
+static MasonLab.Lookups.EntityFrameworkCore.TableLookupsBuilderExtensions.AddTableEntries<TContext, TEntity>(this MasonLab.Lookups.LookupsBuilder! builder, string! key, System.Linq.Expressions.Expression<System.Func<TEntity!, MasonLab.Lookups.LookupEntry!>!>! select, System.Func<System.Linq.IQueryable<TEntity!>!, System.Linq.IQueryable<TEntity!>!>? query = null) -> MasonLab.Lookups.LookupsBuilder!

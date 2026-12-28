@@ -1,6 +1,6 @@
 # Any JavaScript app
 
-_Step 7 of 9 in the [reading order](../README.md#reading-order)._
+_Step 8 of 11 in the [reading order](../README.md#reading-order)._
 
 `@masonlab/lookups` holds the catalogue in memory for any JavaScript app: plain `fetch`, React, Vue, Svelte, Solid,
 Node.js or a mobile web view. It has no dependencies. The Angular package is built on it.
@@ -91,4 +91,4 @@ it for you when its `scope` signal changes.
 ## Previous and next
 
 - Previous: [The Angular stores](angular.md)
-- Next: [API reference](../reference.md)
+- Next: [Dart and Flutter](dart.md)

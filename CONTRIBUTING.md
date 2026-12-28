@@ -2,10 +2,11 @@
 
 Thanks for helping. A few rules keep the package small and dependable:
 
-1. **Dependencies.** `MasonLab.Lookups` depends only on `Microsoft.Extensions.*` abstractions, and
-   `MasonLab.Lookups.AspNetCore` adds only `Microsoft.AspNetCore.OpenApi`. `@masonlab/lookups` has no
-   dependencies, and the Angular package adds only Angular, RxJS and `@masonlab/lookups`. Open an issue before
-   adding one. The .NET packages must stay trim- and AOT-safe.
+1. **Dependencies.** `MasonLab.Lookups` depends only on `Microsoft.Extensions.*` abstractions,
+   `MasonLab.Lookups.AspNetCore` adds only `Microsoft.AspNetCore.OpenApi`, and `MasonLab.Lookups.EntityFrameworkCore`
+   adds only `Microsoft.EntityFrameworkCore`. `@masonlab/lookups` has no dependencies, and the Angular package adds
+   only Angular, RxJS and `@masonlab/lookups`. Open an issue before adding one. `MasonLab.Lookups` and
+   `MasonLab.Lookups.AspNetCore` must stay trim- and AOT-safe; the EF Core package follows EF Core's own support.
 2. **Tests first.** Every behaviour change comes with a test in `tests/`, run on every target framework.
 3. **Public API.** The public surface is tracked in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` under
    `src/`. A build fails if you add, change or remove a public member without updating them. To add new entries, run:

@@ -52,11 +52,25 @@ version of it. Set the version in `npm/core/package.json`, rename `[Unreleased]`
 then create a release with tag `core-vX.Y.Z` on `main`. `release-core.yml` runs the same checks as `release-npm.yml`
 and waits for the `npm` environment.
 
+## The Dart packages (tags `masonlab_lookups-vX.Y.Z`, `masonlab_lookups_http-vX.Y.Z`, `masonlab_lookups_dio-vX.Y.Z`)
+
+The three are released together with the same version. Set `version` in each `dart/*/pubspec.yaml` (and the
+`masonlab_lookups` constraint in the other two), rename `[Unreleased]` in each package's `CHANGELOG.md`, merge, then
+create a release with tag `masonlab_lookups-vX.Y.Z` on `main`. Once that version is on pub.dev, tag the http and Dio
+packages. `release-dart.yml` checks the tag against the pubspec and changelog, runs the checks again, and publishes
+through pub.dev automated publishing in the `pub.dev` environment.
+
+The first version of each package is published by hand (`dart pub publish` in its folder), because pub.dev turns on
+automated publishing only for a package that exists. Then, for each package on pub.dev: Admin, enable publishing from
+GitHub Actions for `masonlab-one/lookups` with tag pattern `<package>-v{{version}}` and environment `pub.dev`, and
+transfer it to the `masonlab.one` publisher.
+
 ## Guards
 
 - `main` is protected: no force-push, no deletion, pull request and the `dotnet` check required.
 - The release workflow refuses tags that are not on `main` or have no section in `CHANGELOG.md`.
-- The `nuget` and `npm` environments need a maintainer's approval before anything is published.
-- A version on nuget.org cannot be deleted, only unlisted, and npm allows unpublishing only for 72 hours. Use a new
+- The `nuget`, `npm` and `pub.dev` environments need a maintainer's approval before anything is published.
+- A version on nuget.org cannot be deleted, only unlisted, npm allows unpublishing only for 72 hours, and
+  pub.dev allows no unpublishing at all (only retracting within 7 days). Use a new
   version to fix a bad release.
 - After a release is published, the `issues` workflow comments the version on every issue fixed in it and closes them.

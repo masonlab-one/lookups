@@ -1,6 +1,6 @@
 # Getting started
 
-_Step 1 of 9 in the [reading order](README.md#reading-order)._
+_Step 1 of 11 in the [reading order](README.md#reading-order)._
 
 This page serves two sets from an ASP.NET Core app and shows them in an Angular select.
 
@@ -43,6 +43,16 @@ public sealed class CountryLookups(AppDbContext db) : ILookupProvider
             .Select(country => new LookupEntry(country.Code, country.Code, country.Name, null))
             .ToListAsync(cancellationToken);
 }
+```
+
+For a set that is a plain table, `MasonLab.Lookups.EntityFrameworkCore` needs no provider class and evicts the set
+when a save changes its rows (see [Table sets](flows/table-sets.md)):
+
+```csharp
+builder.Services.AddLookups()
+    .AddTable<AppDbContext, Country>(
+        "country", country => country.Code, country => country.Code, country => country.Name);
+builder.Services.AddDbContext<AppDbContext>((services, options) => options.UseNpgsql(connection).AddLookupInvalidation(services));
 ```
 
 `AddHybridCache()` is optional. With it, each set is read from its provider once per hour (see

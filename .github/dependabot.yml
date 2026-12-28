@@ -35,6 +35,14 @@ updates:
       # @angular/build pins the TypeScript minor it supports, so TypeScript moves with Angular, not on its own.
       - dependency-name: typescript
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  # The Dart pub workspace: the three packages in dart/ share one resolution.
+  - package-ecosystem: pub
+    directory: /dart
+    schedule:
+      interval: weekly
+    groups:
+      pub:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

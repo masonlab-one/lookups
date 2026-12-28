@@ -7,6 +7,20 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### Added
+
+- `MasonLab.Lookups.EntityFrameworkCore`, targeting .NET 10 and 11 with any EF Core provider: `AddTable<TContext,
+  TEntity>()` serves a set from a mapped table with value, name and label selectors (`AddTableEntries` takes a whole
+  projection, for attributes), reading through `IDbContextFactory` when one is registered.
+  `AddLookupInvalidation(services)` adds a `SaveChanges` interceptor that evicts the sets whose rows a successful save
+  added, changed or deleted, including sets over a base type, so the catalogue ETag moves. `ITableLookups` evicts by
+  entity type after `ExecuteUpdate`, `ExecuteDelete`, raw SQL or a commit.
+- `MasonLab.Lookups` and `MasonLab.Lookups.AspNetCore` are unchanged apart from the version.
+- The Dart packages `masonlab_lookups`, `masonlab_lookups_http` and `masonlab_lookups_dio` (0.1.0) have their own
+  changelogs in `dart/`.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

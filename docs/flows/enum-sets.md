@@ -1,6 +1,6 @@
 # Enum sets
 
-_Step 3 of 9 in the [reading order](../README.md#reading-order)._
+_Step 3 of 11 in the [reading order](../README.md#reading-order)._
 
 `AddEnum<TEnum>(key)` serves a C# enum as a set, so the front end never keeps its own copy.
 
@@ -84,4 +84,4 @@ provider of your own that mixes enum and table sets.
 ## Previous and next
 
 - Previous: [The catalogue and its ETag](catalogue-and-etag.md)
-- Next: [Scoped sets](scoped-sets.md)
+- Next: [Table sets](table-sets.md)

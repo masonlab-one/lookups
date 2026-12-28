@@ -5,3 +5,7 @@ TestResults/
 *.user
 .vs/
 .idea/
+
+# Dart (dart/): libraries do not commit a lock file.
+pubspec.lock
+.dart_tool/

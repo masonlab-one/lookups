@@ -1,0 +1,17 @@
+name: masonlab_lookups_http
+description: A package:http transport for masonlab_lookups. Sends If-None-Match, reads 304 as unchanged, and goes through your own http.Client for authentication.
+version: 0.1.0
+homepage: https://docs.masonlab.one/packages/lookups/
+documentation: https://docs.masonlab.one/packages/lookups/
+repository: https://github.com/masonlab-one/lookups/tree/main/dart/masonlab_lookups_http
+issue_tracker: https://github.com/masonlab-one/lookups/issues
+topics: [lookups, http, dropdown, etag]
+resolution: workspace
+environment:
+  sdk: ^3.8.0
+dependencies:
+  http: ^1.5.0
+  masonlab_lookups: ^0.1.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
