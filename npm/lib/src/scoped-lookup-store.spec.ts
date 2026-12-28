@@ -40,6 +40,8 @@ describe('ScopedLookupStore', () => {
     await loading;
 
     expect(store.label('team', 1)).toBe('team of org-1');
+    expect(store.options('team')).toEqual([{ value: '1', label: 'team of org-1' }]);
+    expect(store.enumOptions('team')).toEqual([{ value: 'team-org-1', label: 'team of org-1' }]);
     await store.load('team');
     http.expectNone(() => true);
   });

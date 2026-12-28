@@ -82,6 +82,14 @@ export class ScopedLookupStore<K extends string = string> {
     return this.read(() => this.client.options(key));
   }
 
+  /**
+   * An enum set as select options valued by member name, the form an API that reads enums by name expects. Type the
+   * value with the generated enum: `enumOptions<Frequency>('frequency')`.
+   */
+  enumOptions<T extends string = string>(key: K): readonly LookupOption<T>[] {
+    return this.read(() => this.client.enumOptions<T>(key));
+  }
+
   /** Drops held sets so the next `load` fetches them again, after the page itself changed their rows. */
   forget(...keys: K[]): void {
     this.client.forget(...keys);

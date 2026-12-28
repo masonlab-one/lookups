@@ -55,17 +55,37 @@ public sealed class LookupsServiceTests
     }
 
     [Fact]
-    public async Task Sets_come_back_in_the_order_asked_under_the_whole_catalogue_etag()
+    public async Task Sets_come_back_in_the_order_asked_under_an_etag_of_those_sets()
     {
         using var provider = Build(lookups => lookups.AddEnum<Colour>("colour").AddEnum<FileKind>("fileKind"));
         var lookups = Lookups(provider);
         var whole = await lookups.GetCatalogueAsync(TestContext.Current.CancellationToken);
 
         var result = await lookups.GetSetsAsync(["FILEKIND", "colour", "fileKind"], TestContext.Current.CancellationToken);
+        var colour = await lookups.GetSetsAsync(["colour"], TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(["fileKind", "colour"], result.Catalogue!.Sets.Select(set => set.Key));
-        Assert.Equal(whole.ETag, result.Catalogue.ETag);
+        Assert.Equal(LookupCatalogue.ComputeETag(result.Catalogue.Sets), result.Catalogue.ETag);
+        Assert.NotEqual(whole.ETag, result.Catalogue.ETag);
+        Assert.NotEqual(colour.Catalogue!.ETag, result.Catalogue.ETag);
+    }
+
+    [Fact]
+    public async Task Only_the_sets_asked_are_read()
+    {
+        var status = new CountingProvider("status");
+        var stage = new CountingProvider("stage");
+        var services = new ServiceCollection();
+        services.AddSingleton<ILookupProvider>(status);
+        services.AddSingleton<ILookupProvider>(stage);
+        services.AddLookups();
+        await using var provider = services.BuildServiceProvider();
+
+        await Lookups(provider).GetSetsAsync(["status"], TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, status.Reads);
+        Assert.Equal(0, stage.Reads);
     }
 
     [Fact]
@@ -182,4 +202,55 @@ public sealed class LookupsServiceTests
     [Fact]
     public void A_malformed_enum_key_is_refused_at_registration() =>
         Assert.Throws<ArgumentException>(() => new ServiceCollection().AddLookups().AddEnum<Colour>("1colour"));
+
+    [Fact]
+    public async Task Invalidate_all_evicts_shared_and_scoped_sets_of_every_scope()
+    {
+        var status = new CountingProvider("status");
+        var teams = new TeamProvider();
+        var services = new ServiceCollection();
+        services.AddHybridCache();
+        services.AddSingleton<ILookupProvider>(status);
+        services.AddSingleton<IScopedLookupProvider>(teams);
+        string? current = "org-1";
+        services.AddLookups().AddScope(_ => current);
+        await using var provider = services.BuildServiceProvider();
+        var cancellation = TestContext.Current.CancellationToken;
+
+        async Task ReadEverythingAsync()
+        {
+            current = "org-1";
+            await Lookups(provider).GetCatalogueAsync(cancellation);
+            await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+            current = "org-2";
+            await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+        }
+
+        await ReadEverythingAsync();
+        await ReadEverythingAsync();
+        Assert.Equal((1, 2), (status.Reads, teams.Reads));
+
+        await Lookups(provider).InvalidateAllAsync(cancellation);
+        await ReadEverythingAsync();
+        Assert.Equal((2, 4), (status.Reads, teams.Reads));
+    }
+
+    [Fact]
+    public async Task Enum_sets_can_be_valued_by_name_and_other_sets_are_left_alone()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<ILookupProvider>(new CountingProvider("status"));
+        services.AddLookups(options => options.EnumValuesByName = true)
+            .AddEnum<Colour>("colour")
+            .AddEnum<FileKind>("fileKind", new Dictionary<string, string> { ["Csv"] = "CSV" });
+        await using var provider = services.BuildServiceProvider();
+
+        var catalogue = await Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken);
+
+        var colour = catalogue.Find("colour")!.Entries;
+        Assert.Equal(["Green", "Red", "Blue", "Navy"], colour.Select(entry => entry.Value));
+        Assert.Equal(colour.Select(entry => entry.Name), colour.Select(entry => entry.Value));
+        Assert.Equal("CSV", catalogue.Find("fileKind")!.Entries[0].Label);
+        Assert.Equal("1", catalogue.Find("status")!.Entries[0].Value);
+    }
 }

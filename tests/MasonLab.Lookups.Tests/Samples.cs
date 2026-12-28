@@ -56,3 +56,6 @@ public sealed class TestScope : ILookupScope
 
     public string? Current => Value;
 }
+
+/// <summary>An app's own type that carries a lookup set key.</summary>
+public sealed record SavedFilter(string SetKey, string Value);

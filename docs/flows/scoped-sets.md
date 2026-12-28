@@ -66,6 +66,7 @@ change in one organization never makes another organization's clients reload.
 ```csharp
 await lookups.InvalidateScopedAsync("team", organizationId);   // one organization's team list
 await lookups.InvalidateScopedAsync("team");                    // every organization's team list
+await lookups.InvalidateAllAsync();                              // every set, shared and scoped, everywhere
 ```
 
 See [Caching and eviction](caching.md) for what each call removes.

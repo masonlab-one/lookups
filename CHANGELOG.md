@@ -9,17 +9,40 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [0.2.0] - 2026-12-28
 
+### Changed
+
+- **Breaking:** `GET /lookups/{keys}` and `ILookups.GetSetsAsync` answer with an ETag of the sets returned, not the
+  whole catalogue's. An ETag held for one subset (or the whole catalogue) no longer earns a `304` for another, and
+  only the sets asked are read. A client that caches subsets by ETag gets a `200` for each subset once after the
+  upgrade, then `304`s again; a client that reused one ETag across subsets must now keep one per URL. Clients that
+  load the whole catalogue (`GET /lookups`, the npm and Dart packages) see no change.
+- The `MasonLab.Lookups.AspNetCore` DLL no longer carries the unused XML-comment code that the OpenAPI source
+  generator wrote into it.
+
 ### Added
 
+- `LookupOptions.EnumValuesByName` (default `false`): values every enum set's entries by member name, for APIs that
+  read enums by name, and `EnumLookups.ValuedByName(entries)` for building such entries yourself.
+- `ILookups.InvalidateAllAsync()`: evicts every cached set, shared and scoped, of every scope. Every cache entry now
+  also carries the tag `{CachePrefix}:all`.
+- `AddLookupKeys<T>(property)`: lists the registered keys on a property of your own type in the OpenAPI document.
 - `MasonLab.Lookups.EntityFrameworkCore`, targeting .NET 10 and 11 with any EF Core provider: `AddTable<TContext,
   TEntity>()` serves a set from a mapped table with value, name and label selectors (`AddTableEntries` takes a whole
   projection, for attributes), reading through `IDbContextFactory` when one is registered.
   `AddLookupInvalidation(services)` adds a `SaveChanges` interceptor that evicts the sets whose rows a successful save
   added, changed or deleted, including sets over a base type, so the catalogue ETag moves. `ITableLookups` evicts by
   entity type after `ExecuteUpdate`, `ExecuteDelete`, raw SQL or a commit.
-- `MasonLab.Lookups` and `MasonLab.Lookups.AspNetCore` are unchanged apart from the version.
 - The Dart packages `masonlab_lookups`, `masonlab_lookups_http` and `masonlab_lookups_dio` (0.1.0) have their own
-  changelogs in `dart/`.
+  changelogs in `dart/`. `LookupClient` and `ScopedLookupClient` have `enumOptions`.
+
+### Documentation
+
+- How to use the endpoints in an app with controllers: which authorization settings cover them, and the extra call
+  Swashbuckle needs.
+- Fitting the endpoints into an app: endpoint filters, 401 metadata, markers for your own scope checks, and renaming
+  the `code` of refusals through `CustomizeProblemDetails`.
+- What a failing provider does with Microsoft's `HybridCache` and with FusionCache's fail-safe.
+- Values by name: `EnumValuesByName` on the server, or `enumOptions` in the JavaScript and Dart clients.
 
 ## [0.1.0] - 2026-12-27
 

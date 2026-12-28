@@ -46,6 +46,16 @@ public static class EnumLookups
     }
 
     /// <summary>
+    /// The same entries valued by name, for an API that reads enums by name (see
+    /// <see cref="LookupOptions.EnumValuesByName"/>). Order, labels and attributes stay.
+    /// </summary>
+    public static IReadOnlyList<LookupEntry> ValuedByName(IReadOnlyList<LookupEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        return [.. entries.Select(entry => entry with { Value = entry.Name })];
+    }
+
+    /// <summary>
     /// A label from a PascalCase name, keeping acronym runs whole: <c>DateTime</c> to "Date Time", <c>URLPath</c> to
     /// "URL Path", <c>Http2</c> to "Http2".
     /// </summary>

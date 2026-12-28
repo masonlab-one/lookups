@@ -16,11 +16,12 @@ npm install @masonlab/lookups
 ```ts
 import { LookupClient } from '@masonlab/lookups';
 
-const lookups = new LookupClient<'priority' | 'status'>('/api/lookups');
+const lookups = new LookupClient<'priority' | 'file-kind'>('/api/lookups');
 await lookups.load(); // later loads send the ETag; an unchanged catalogue costs a 304
 
 lookups.label('priority', 5); // "Normal"
-lookups.options('status'); // [{ value: '1', label: 'Open' }, ...]
+lookups.options('priority'); // [{ value: '0', label: 'Low' }, { value: '5', label: 'Normal' }]
+lookups.enumOptions('priority'); // [{ value: 'Low', label: 'Low' }, ...] for an API that reads enums by name
 lookups.subscribe(() => render());
 ```
 

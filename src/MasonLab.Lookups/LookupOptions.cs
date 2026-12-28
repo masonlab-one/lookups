@@ -8,4 +8,11 @@ public sealed class LookupOptions
 
     /// <summary>The prefix of every cache key and tag, so lookup entries never collide with an app's own. Default <c>lookups</c>.</summary>
     public string CachePrefix { get; set; } = "lookups";
+
+    /// <summary>
+    /// Values every enum set's entries by member name instead of number, for an API that reads enums by name: the
+    /// entry for <c>Priority.High</c> then has value <c>High</c>, the same as its name. Off by default. Order, labels
+    /// and attributes stay as they are; the ETag changes with the values.
+    /// </summary>
+    public bool EnumValuesByName { get; set; }
 }

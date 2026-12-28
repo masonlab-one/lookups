@@ -6,6 +6,18 @@ All notable changes to `@masonlab/ng-lookups` are recorded here. The format foll
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### Added
+
+- `ScopedLookupStore.enumOptions`: a scoped enum set as select options valued by member name, like
+  `LookupStore.enumOptions`. Needs `@masonlab/lookups` 0.2.0.
+
+### Fixed
+
+- `repository.directory` in `package.json` points at `npm/lib`, where the package lives.
+- The README sample uses the same sets as the other READMEs.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

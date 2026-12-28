@@ -23,6 +23,8 @@ describe('ScopedLookupClient', () => {
 
     expect(requests).toEqual([{ url: '/api/org-lookups/ledger,team', eTag: null }]);
     expect(client.entries('team')).toHaveLength(1);
+    expect(client.options('team')).toEqual([{ value: '1', label: 'team at /api/org-lookups/ledger,team' }]);
+    expect(client.enumOptions('team')).toEqual([{ value: 'team', label: 'team at /api/org-lookups/ledger,team' }]);
   });
 
   it('asks for nothing outside a scope', async () => {

@@ -29,6 +29,12 @@ no backplane, others keep the old set until `CacheDuration` passes (see [Caching
 - A set whose provider returns entries in a different order each time changes the ETag each time. Order the query.
 - A provider that puts a time or a counter in a label or attribute does the same.
 
+## The lookups answer without signing in
+
+An MVC `AuthorizeFilter`, `[Authorize]` on controllers and `MapControllers().RequireAuthorization()` do not cover
+minimal API endpoints. Call `RequireAuthorization()` on the group `MapLookups()` returns, or set a fallback policy. See
+[Apps with controllers](getting-started.md#apps-with-controllers).
+
 ## Scoped requests return 403 with code NoScope
 
 `ILookupScope.Current` returned null or empty. Check the claim or service your `AddScope` reads, and that the

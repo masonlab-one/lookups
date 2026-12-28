@@ -12,8 +12,9 @@ public interface ILookups
     Task<LookupCatalogue> GetCatalogueAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// The shared sets named by <paramref name="keys"/>, in the order asked, under the whole catalogue's ETag (so a
-    /// client holding several subsets revalidates them as one version). Refused when a key is malformed or unknown.
+    /// The shared sets named by <paramref name="keys"/>, in the order asked, under an ETag of just those sets, so an
+    /// ETag held for one subset never confirms another. Only the sets asked are read. Refused when a key is malformed
+    /// or unknown.
     /// </summary>
     Task<LookupResult> GetSetsAsync(IReadOnlyList<string> keys, CancellationToken cancellationToken = default);
 
@@ -31,4 +32,7 @@ public interface ILookups
 
     /// <summary>Evicts a scoped set for <paramref name="scope"/>, or for every scope when it is null.</summary>
     Task InvalidateScopedAsync(string key, string? scope = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Evicts every cached set, shared and scoped, for every scope, such as after a bulk import.</summary>
+    Task InvalidateAllAsync(CancellationToken cancellationToken = default);
 }

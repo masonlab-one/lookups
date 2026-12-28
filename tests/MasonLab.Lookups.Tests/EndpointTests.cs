@@ -78,13 +78,29 @@ public sealed class EndpointTests : IAsyncLifetime
     [InlineData(true)]
     public async Task A_client_holding_the_version_gets_304(bool weak)
     {
-        using var first = await GetAsync("/api/lookups");
+        using var first = await GetAsync("/api/lookups/colour");
         var tag = first.Headers.ETag!.Tag;
 
         using var second = await GetAsync("/api/lookups/colour", headers =>
             headers.IfNoneMatch.Add(new EntityTagHeaderValue(tag, weak)));
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
+    }
+
+    [Fact]
+    public async Task An_etag_held_for_other_sets_never_confirms_these()
+    {
+        using var whole = await GetAsync("/api/lookups");
+        using var fileKind = await GetAsync("/api/lookups/fileKind");
+
+        using var colour = await GetAsync("/api/lookups/colour", headers =>
+        {
+            headers.IfNoneMatch.Add(whole.Headers.ETag!);
+            headers.IfNoneMatch.Add(fileKind.Headers.ETag!);
+        });
+
+        Assert.Equal(HttpStatusCode.OK, colour.StatusCode);
+        Assert.Equal("colour", (await JsonAsync(colour))["sets"]![0]!["key"]!.GetValue<string>());
     }
 
     [Fact]

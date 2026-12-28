@@ -7,20 +7,40 @@ namespace MasonLab.Lookups.AspNetCore;
 
 /// <summary>
 /// States the registered set keys as the <c>enum</c> of <see cref="LookupSet.Key"/>, so a generated client types keys
-/// as a union and a mistyped key fails to compile instead of rendering an empty dropdown. Register it with
-/// <see cref="LookupOpenApiOptionsExtensions.AddLookupKeys"/>.
+/// as a union and a mistyped key fails to compile instead of rendering an empty dropdown. It can state them on a
+/// property of your own type too, such as a DTO that carries a set key. Register it with
+/// <see cref="LookupOpenApiOptionsExtensions.AddLookupKeys(OpenApiOptions)"/>.
 /// </summary>
 public sealed class LookupKeySchemaTransformer : IOpenApiSchemaTransformer
 {
-    private const string KeyProperty = "key";
+    private readonly Type _type;
+    private readonly string _property;
+
+    /// <summary>States the keys on <see cref="LookupSet.Key"/>.</summary>
+    public LookupKeySchemaTransformer()
+        : this(typeof(LookupSet), "key")
+    {
+    }
+
+    /// <summary>
+    /// States the keys on <paramref name="property"/> of <paramref name="type"/>'s schema. Name the property as it
+    /// appears in JSON, such as <c>setKey</c>.
+    /// </summary>
+    internal LookupKeySchemaTransformer(Type type, string property)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentException.ThrowIfNullOrWhiteSpace(property);
+        _type = type;
+        _property = property;
+    }
 
     /// <inheritdoc />
     public Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(context);
-        if (context.JsonTypeInfo.Type != typeof(LookupSet)
-            || schema.Properties?.TryGetValue(KeyProperty, out var property) is not true
+        if (context.JsonTypeInfo.Type != _type
+            || schema.Properties?.TryGetValue(_property, out var property) is not true
             || property is not OpenApiSchema key)
         {
             return Task.CompletedTask;

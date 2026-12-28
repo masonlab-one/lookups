@@ -33,7 +33,7 @@ builder.Services.AddLookups()
 flowchart TD
     A[Public fields of TEnum] --> B{Marked Obsolete or isRetired?}
     B -- yes --> X[Left out, number stays reserved]
-    B -- no --> C[value = number, name = C# name]
+    B -- no --> C[value = number, or the name with EnumValuesByName; name = C# name]
     C --> D[label = Humanize name]
     D --> E{labels has the name?}
     E -- yes --> F[label replaced]
@@ -43,12 +43,37 @@ flowchart TD
     H --> I[Ordered by number, then name]
 ```
 
-- **Value** is the member's number as text, because that is what most APIs store and send.
+- **Value** is the member's number as text, because that is what most APIs store and send. For an API that reads
+  enums by name, see [Values by name](#values-by-name).
 - **Name** is the C# name. Branch on it in client code (`entry.name === 'Csv'`): it survives a relabel.
 - **Label** is the name split into words, keeping acronym runs whole: `DateTime` reads "Date Time", `URLPath` reads
   "URL Path". The `labels` map overrides it by name.
 - **Order** is by number, then name, so moving members around in the source never changes the ETag.
 - **Aliases** (`Navy = Blue`) are separate entries with the same value; `lookupLabel` in Angular shows the first.
+
+## Values by name
+
+An API that reads enums by name (`JsonStringEnumConverter`) rejects `"5"`. Two ways to send names:
+
+- **On the server, for every client:** turn on `EnumValuesByName`. Each enum entry's value becomes its name, so any
+  client that sends an entry's value (Flutter, a generated client, a plain `<select>`) sends the name.
+
+  ```csharp
+  builder.Services.AddLookups(options => options.EnumValuesByName = true)
+      .AddEnum<Priority>("priority");
+  ```
+
+  ```json
+  { "value": "High", "name": "High", "label": "High" }
+  ```
+
+- **In the clients only:** keep numbers and bind `enumOptions('priority')` in the JavaScript or Dart client or the
+  Angular stores, which values each option by name.
+
+With `EnumValuesByName` on, `options()` and `enumOptions()` give the same options, and `label('priority', 'High')`
+finds the label; a number such as `label('priority', 5)` no longer matches and returns the fallback. Order, labels,
+attributes and retired members work as before. Sets from your own providers keep the values they return. Turning it on
+changes the ETag, so clients reload once.
 
 ## Retired members
 
