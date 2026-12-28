@@ -16,7 +16,7 @@ Namespace `MasonLab.Lookups`.
 
 | Member | What it does |
 | --- | --- |
-| `AddEnum<TEnum>(string key, IReadOnlyDictionary<string, string>? labels = null, Func<TEnum, bool>? isRetired = null, Func<TEnum, IReadOnlyDictionary<string, string>?>? attributes = null)` | Serves an enum as the set `key` (see [Enum sets](flows/enum-sets.md)). |
+| `AddEnum<TEnum>(string key, IReadOnlyDictionary<string, string>? labels = null, Func<TEnum, bool>? isRetired = null, Func<TEnum, IReadOnlyDictionary<string, string>?>? attributes = null, bool? valuesByName = null)` | Serves an enum as the set `key` (see [Enum sets](flows/enum-sets.md)). `valuesByName` values this set by name (`true`) or number (`false`) whatever `EnumValuesByName` says. |
 | `AddProvider<TProvider>(ServiceLifetime lifetime = Singleton)` | Adds an `ILookupProvider`. Use `Scoped` for one that uses a scoped `DbContext`. |
 | `AddScopedProvider<TProvider>(ServiceLifetime lifetime = Scoped)` | Adds an `IScopedLookupProvider`. |
 | `AddScope<TScope>()` | Registers an `ILookupScope`. Replaces any scope registered before. |
@@ -29,7 +29,7 @@ Namespace `MasonLab.Lookups`.
 | --- | --- | --- |
 | `CacheDuration` | 1 hour | How long a set stays cached. Needs a `HybridCache`. |
 | `CachePrefix` | `lookups` | The prefix of every cache key and tag. |
-| `EnumValuesByName` | `false` | Values every enum set's entries by member name instead of number. Other sets are unchanged. |
+| `EnumValuesByName` | `false` | Values enum sets' entries by member name instead of number, except a set registered with its own `valuesByName`. Other sets are unchanged. |
 
 ### ILookups
 
@@ -39,7 +39,7 @@ Namespace `MasonLab.Lookups`.
 | `GetSetsAsync(keys, ct)` | The shared sets named, in the order asked, under an ETag of those sets. Reads only those sets. A `LookupResult`. |
 | `GetScopedSetsAsync(keys, ct)` | The current scope's sets named, under an ETag of those sets. A `LookupResult`. |
 | `AllKeys()` | Every shared and scoped key, ordered, without duplicates. |
-| `InvalidateAsync(key, ct)` | Evicts a shared set. |
+| `InvalidateAsync(key, ct)` | Evicts the set `key`: the shared set, and the scoped set of that key for every scope. |
 | `InvalidateScopedAsync(key, scope = null, ct)` | Evicts a scoped set for one scope, or for every scope when `scope` is null. |
 | `InvalidateAllAsync(ct)` | Evicts every cached set, shared and scoped, of every scope. |
 

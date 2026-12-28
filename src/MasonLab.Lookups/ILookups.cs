@@ -27,7 +27,10 @@ public interface ILookups
     /// <summary>The keys every shared and scoped provider serves, ordered and without duplicates.</summary>
     IReadOnlyList<string> AllKeys();
 
-    /// <summary>Evicts a shared set, after its rows changed. The catalogue ETag follows.</summary>
+    /// <summary>
+    /// Evicts the set <paramref name="key"/> after its rows changed: the shared set, and the scoped set of that key
+    /// for every scope. The catalogue ETag follows.
+    /// </summary>
     Task InvalidateAsync(string key, CancellationToken cancellationToken = default);
 
     /// <summary>Evicts a scoped set for <paramref name="scope"/>, or for every scope when it is null.</summary>

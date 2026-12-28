@@ -12,7 +12,8 @@ public sealed class LookupOptions
     /// <summary>
     /// Values every enum set's entries by member name instead of number, for an API that reads enums by name: the
     /// entry for <c>Priority.High</c> then has value <c>High</c>, the same as its name. Off by default. Order, labels
-    /// and attributes stay as they are; the ETag changes with the values.
+    /// and attributes stay as they are; the ETag changes with the values. A set registered with its own
+    /// <c>valuesByName</c> argument keeps that choice.
     /// </summary>
     public bool EnumValuesByName { get; set; }
 }

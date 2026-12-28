@@ -253,4 +253,55 @@ public sealed class LookupsServiceTests
         Assert.Equal("CSV", catalogue.Find("fileKind")!.Entries[0].Label);
         Assert.Equal("1", catalogue.Find("status")!.Entries[0].Value);
     }
+
+    [Fact]
+    public async Task Invalidating_a_key_evicts_its_scoped_sets_of_every_scope_and_nothing_else()
+    {
+        var status = new CountingProvider("status");
+        var teams = new TeamProvider();
+        var services = new ServiceCollection();
+        services.AddHybridCache();
+        services.AddSingleton<ILookupProvider>(status);
+        services.AddSingleton<IScopedLookupProvider>(teams);
+        string? current = "org-1";
+        services.AddLookups().AddScope(_ => current);
+        await using var provider = services.BuildServiceProvider();
+        var cancellation = TestContext.Current.CancellationToken;
+
+        async Task ReadEverythingAsync()
+        {
+            current = "org-1";
+            await Lookups(provider).GetCatalogueAsync(cancellation);
+            await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+            current = "org-2";
+            await Lookups(provider).GetScopedSetsAsync(["team"], cancellation);
+        }
+
+        await ReadEverythingAsync();
+        await Lookups(provider).InvalidateAsync("team", cancellation);
+        await ReadEverythingAsync();
+        Assert.Equal((1, 4), (status.Reads, teams.Reads));
+
+        await Lookups(provider).InvalidateAsync("status", cancellation);
+        await ReadEverythingAsync();
+        Assert.Equal((2, 4), (status.Reads, teams.Reads));
+    }
+
+    [Theory]
+    [InlineData(false, true, "Green", "0")]
+    [InlineData(true, false, "1", "Csv")]
+    public async Task An_enum_set_can_choose_its_own_values_over_the_option(
+        bool optionByName, bool colourByName, string firstColour, string firstFileKind)
+    {
+        var services = new ServiceCollection();
+        services.AddLookups(options => options.EnumValuesByName = optionByName)
+            .AddEnum<Colour>("colour", valuesByName: colourByName)
+            .AddEnum<FileKind>("fileKind");
+        await using var provider = services.BuildServiceProvider();
+
+        var catalogue = await Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(firstColour, catalogue.Find("colour")!.Entries[0].Value);
+        Assert.Equal(firstFileKind, catalogue.Find("fileKind")!.Entries[0].Value);
+    }
 }

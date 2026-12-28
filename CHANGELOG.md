@@ -7,6 +7,20 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Added
+
+- `AddEnum(..., valuesByName: true | false)`: one enum set chooses values by name or by number, whatever
+  `EnumValuesByName` says, so a consumer can move one set without changing the values and ETag of the others.
+  Recompile after the upgrade: `AddEnum` has a new optional parameter.
+
+### Changed
+
+- `InvalidateAsync(key)` also evicts the scoped set of that key for every scope, so one call clears a key everywhere.
+
+### Documentation
+
+- The README says why `MasonLab.Lookups` lists no dependencies on .NET 11.
+
 ## [0.2.0] - 2026-12-28
 
 ### Changed

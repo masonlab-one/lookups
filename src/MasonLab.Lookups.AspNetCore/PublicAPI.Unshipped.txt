@@ -1,2 +1,1 @@
 #nullable enable
-static MasonLab.Lookups.AspNetCore.LookupOpenApiOptionsExtensions.AddLookupKeys<T>(this Microsoft.AspNetCore.OpenApi.OpenApiOptions! options, string! property) -> Microsoft.AspNetCore.OpenApi.OpenApiOptions!

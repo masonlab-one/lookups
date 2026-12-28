@@ -7,3 +7,4 @@ MasonLab.Lookups.AspNetCore.LookupOpenApiOptionsExtensions
 static MasonLab.Lookups.AspNetCore.LookupEndpointRouteBuilderExtensions.MapLookups(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "lookups") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
 static MasonLab.Lookups.AspNetCore.LookupEndpointRouteBuilderExtensions.MapScopedLookups(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "scoped-lookups") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
 static MasonLab.Lookups.AspNetCore.LookupOpenApiOptionsExtensions.AddLookupKeys(this Microsoft.AspNetCore.OpenApi.OpenApiOptions! options) -> Microsoft.AspNetCore.OpenApi.OpenApiOptions!
+static MasonLab.Lookups.AspNetCore.LookupOpenApiOptionsExtensions.AddLookupKeys<T>(this Microsoft.AspNetCore.OpenApi.OpenApiOptions! options, string! property) -> Microsoft.AspNetCore.OpenApi.OpenApiOptions!

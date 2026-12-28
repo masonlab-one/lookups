@@ -67,13 +67,22 @@ An API that reads enums by name (`JsonStringEnumConverter`) rejects `"5"`. Two w
   { "value": "High", "name": "High", "label": "High" }
   ```
 
+- **On the server, for one set:** pass `valuesByName` to `AddEnum`. It wins over the option either way, so one set can
+  move to names, or stay on numbers, without changing the values or the ETag of the others.
+
+  ```csharp
+  builder.Services.AddLookups()
+      .AddEnum<Priority>("priority", valuesByName: true)   // "High"
+      .AddEnum<FileKind>("file-kind");                     // 0, 1, 2
+  ```
+
 - **In the clients only:** keep numbers and bind `enumOptions('priority')` in the JavaScript or Dart client or the
   Angular stores, which values each option by name.
 
 With `EnumValuesByName` on, `options()` and `enumOptions()` give the same options, and `label('priority', 'High')`
 finds the label; a number such as `label('priority', 5)` no longer matches and returns the fallback. Order, labels,
 attributes and retired members work as before. Sets from your own providers keep the values they return. Turning it on
-changes the ETag, so clients reload once.
+changes the ETag of the sets it moves, so clients reload them once.
 
 ## Retired members
 
