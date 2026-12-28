@@ -4,6 +4,7 @@
 /// Send requests with `masonlab_lookups_http`, `masonlab_lookups_dio`, or a [LookupTransport] of your own.
 library;
 
+export 'src/is_retired_lookup.dart';
 export 'src/lookup_catalogue.dart';
 export 'src/lookup_client.dart';
 export 'src/lookup_entry.dart';

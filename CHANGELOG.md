@@ -7,6 +7,22 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Added
+
+- `LookupOptions.KeepRetiredEnumMembers` and `AddEnum(..., keepRetired: true | false)`: retired enum members
+  (`[Obsolete]` or `isRetired`) can stay in their set with the attribute `"retired": "true"`, so rows that still hold a
+  retired value show its label while the client packages leave it out of their options. Off by default. An
+  `[Obsolete]` alias of a current member is always left out. `EnumLookups.From` takes `keepRetired`, and
+  `EnumLookups.RetiredAttribute` and `EnumLookups.IsRetired(entry)` read the mark. Recompile after the upgrade:
+  `AddEnum` and `EnumLookups.From` have a new optional parameter.
+- `ILookups.InvalidateScopeAsync(scope)` evicts every scoped set of one scope, whatever its key, such as when the
+  scope's owner is deleted.
+
+### Documentation
+
+- The caching guide says that eviction reaches other servers eventually, and how to make FusionCache wait for its
+  distributed cache and backplane when a caller needs to.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

@@ -14,6 +14,9 @@ export interface FetchTransportOptions {
 }
 
 // @public
+export function isRetiredLookup(entry: LookupEntry): boolean;
+
+// @public
 export interface LookupCatalogue<K extends string = string> {
     readonly eTag: string;
     readonly sets: readonly LookupSet<K>[];

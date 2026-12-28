@@ -7,6 +7,7 @@
 import { EnvironmentProviders } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { InjectionToken } from '@angular/core';
+import { isRetiredLookup } from '@masonlab/lookups';
 import { LookupCatalogue } from '@masonlab/lookups';
 import { LookupEntry } from '@masonlab/lookups';
 import { lookupLabel } from '@masonlab/lookups';
@@ -24,6 +25,8 @@ export function injectLookups<K extends string = string>(): LookupStore<K>;
 
 // @public
 export function injectScopedLookups<K extends string = string>(): ScopedLookupStore<K>;
+
+export { isRetiredLookup }
 
 export { LookupCatalogue }
 

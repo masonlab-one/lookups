@@ -76,7 +76,7 @@ MasonLab.Lookups.LookupSet.Key.get -> string!
 MasonLab.Lookups.LookupSet.Key.init -> void
 MasonLab.Lookups.LookupSet.LookupSet(string! Key, System.Collections.Generic.IReadOnlyList<MasonLab.Lookups.LookupEntry!>! Entries) -> void
 MasonLab.Lookups.LookupsBuilder
-MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null) -> MasonLab.Lookups.LookupsBuilder!
+MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null, bool? valuesByName = null) -> MasonLab.Lookups.LookupsBuilder!
 MasonLab.Lookups.LookupsBuilder.AddProvider<TProvider>(Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime = Microsoft.Extensions.DependencyInjection.ServiceLifetime.Singleton) -> MasonLab.Lookups.LookupsBuilder!
 MasonLab.Lookups.LookupsBuilder.AddScope(System.Func<System.IServiceProvider!, string?>! current) -> MasonLab.Lookups.LookupsBuilder!
 MasonLab.Lookups.LookupsBuilder.AddScope<TScope>() -> MasonLab.Lookups.LookupsBuilder!

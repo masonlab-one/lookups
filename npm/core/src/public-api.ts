@@ -5,6 +5,7 @@ export { LookupClient } from './lookup-client.js';
 export type { LookupEntry } from './lookup-entry.js';
 export { lookupLabel } from './lookup-label.js';
 export type { LookupOption } from './lookup-option.js';
+export { isRetiredLookup } from './is-retired-lookup.js';
 export { lookupOptions } from './lookup-options.js';
 export type { LookupRequest } from './lookup-request.js';
 export { LookupRequestError } from './lookup-request-error.js';

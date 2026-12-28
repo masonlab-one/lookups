@@ -18,3 +18,6 @@ The three Dart packages are released together with the same version.
   ignores late answers for the scope left; `options`, `enumOptions` and `forget`.
 - `LookupCatalogue`, `LookupSet` and `LookupEntry` read the server's JSON; `lookupLabel`, `lookupOptions`,
   `LookupOption`, `LookupOptionValue`, `LookupRequest`, `LookupTransport` and `LookupRequestException`.
+- `isRetiredLookup`: whether an entry is a retired enum member the server kept only for its label
+  (`"retired": "true"`). `lookupOptions`, and so `options` and `enumOptions`, leave such entries out; `lookupLabel` and
+  `label` still find them.

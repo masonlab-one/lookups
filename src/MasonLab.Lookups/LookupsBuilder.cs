@@ -16,14 +16,17 @@ public sealed class LookupsBuilder
     /// Serves <typeparamref name="TEnum"/> as the set <paramref name="key"/> (see <see cref="EnumLookups.From{TEnum}"/>).
     /// <paramref name="labels"/> replaces the label of the members it names. <paramref name="valuesByName"/> values
     /// this set by member name (<c>true</c>) or by number (<c>false</c>); left out, the set follows
-    /// <see cref="LookupOptions.EnumValuesByName"/>.
+    /// <see cref="LookupOptions.EnumValuesByName"/>. <paramref name="keepRetired"/> keeps this set's retired members as
+    /// label-only entries (<c>true</c>) or leaves them out (<c>false</c>); left out, the set follows
+    /// <see cref="LookupOptions.KeepRetiredEnumMembers"/>.
     /// </summary>
     public LookupsBuilder AddEnum<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] TEnum>(
         string key,
         IReadOnlyDictionary<string, string>? labels = null,
         Func<TEnum, bool>? isRetired = null,
         Func<TEnum, IReadOnlyDictionary<string, string>?>? attributes = null,
-        bool? valuesByName = null)
+        bool? valuesByName = null,
+        bool? keepRetired = null)
         where TEnum : struct, Enum
     {
         if (!LookupKeys.IsWellFormed(key))
@@ -31,11 +34,11 @@ public sealed class LookupsBuilder
             throw new ArgumentException($"'{key}' is not a well-formed lookup set key.", nameof(key));
         }
 
-        Services.AddSingleton(new EnumLookupSet(key, () =>
+        Services.AddSingleton(new EnumLookupSet(key, keep =>
         {
-            var entries = EnumLookups.From(isRetired, attributes);
+            var entries = EnumLookups.From(isRetired, attributes, keep);
             return labels is null ? entries : EnumLookups.Relabel(entries, labels);
-        }, valuesByName));
+        }, valuesByName, keepRetired));
         Services.TryAddEnumerable(ServiceDescriptor.Singleton<ILookupProvider, EnumLookupProvider>());
         return this;
     }

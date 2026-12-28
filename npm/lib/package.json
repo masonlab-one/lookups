@@ -1,6 +1,6 @@
 {
   "name": "@masonlab/ng-lookups",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Angular signal stores for lookup sets: every dropdown's options and labels from one catalogue, fetched once and revalidated by ETag, plus per-tenant sets that reset when the tenant changes.",
   "keywords": [
     "angular",
@@ -29,7 +29,7 @@
     "rxjs": "^7.4.0"
   },
   "dependencies": {
-    "@masonlab/lookups": "^0.2.0",
+    "@masonlab/lookups": "^0.3.0",
     "tslib": "^2.3.0"
   },
   "sideEffects": false,

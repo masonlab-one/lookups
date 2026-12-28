@@ -93,8 +93,24 @@ but nobody can pick it again. To retire members without `[Obsolete]`, pass `isRe
 .AddEnum<Plan>("plan", isRetired: plan => plan is Plan.Legacy2019 or Plan.Legacy2021)
 ```
 
-A screen that must still show the old label for an existing row can fall back to the value:
+Retired members are left out by default, so an old row shows its raw value unless the screen passes a fallback:
 `lookups.label('plan', row.plan, 'Retired plan')`.
+
+To show the real label on old rows, keep retired members in the set. Each one is sent with the attribute
+`"retired": "true"`: `label()` still finds it, while `options()` and `enumOptions()` in the JavaScript, Angular and
+Dart clients leave it out, so nobody can pick it for a new row.
+
+```csharp
+builder.Services.AddLookups(options => options.KeepRetiredEnumMembers = true)   // every enum set
+    .AddEnum<Plan>("plan")
+    .AddEnum<Priority>("priority", keepRetired: false);                        // this set: left out
+```
+
+`keepRetired` on `AddEnum` wins over the option either way. `[Obsolete]` aliases of a current member, such as
+`[Obsolete] Minor = Low`, are always left out, so one value never has two labels. Clients older than
+`@masonlab/lookups` 0.3.0 and `@masonlab/ng-lookups` 0.3.0 don't read the mark and would offer retired members as
+options: update them before you turn this on. Your own code can test an entry with `isRetiredLookup(entry)`
+(JavaScript, Dart) or `EnumLookups.IsRetired(entry)` (.NET).
 
 ## Attributes
 
@@ -112,8 +128,8 @@ Entries without attributes omit the `attributes` property in JSON, and add nothi
 
 ## Without the builder
 
-`EnumLookups.From<TEnum>()`, `EnumLookups.Relabel(entries, labels)` and `EnumLookups.Humanize(name)` are public, for a
-provider of your own that mixes enum and table sets.
+`EnumLookups.From<TEnum>()` (with `keepRetired`), `EnumLookups.Relabel(entries, labels)` and
+`EnumLookups.Humanize(name)` are public, for a provider of your own that mixes enum and table sets.
 
 ## Previous and next
 

@@ -16,7 +16,7 @@ Namespace `MasonLab.Lookups`.
 
 | Member | What it does |
 | --- | --- |
-| `AddEnum<TEnum>(string key, IReadOnlyDictionary<string, string>? labels = null, Func<TEnum, bool>? isRetired = null, Func<TEnum, IReadOnlyDictionary<string, string>?>? attributes = null, bool? valuesByName = null)` | Serves an enum as the set `key` (see [Enum sets](flows/enum-sets.md)). `valuesByName` values this set by name (`true`) or number (`false`) whatever `EnumValuesByName` says. |
+| `AddEnum<TEnum>(string key, IReadOnlyDictionary<string, string>? labels = null, Func<TEnum, bool>? isRetired = null, Func<TEnum, IReadOnlyDictionary<string, string>?>? attributes = null, bool? valuesByName = null, bool? keepRetired = null)` | Serves an enum as the set `key` (see [Enum sets](flows/enum-sets.md)). `valuesByName` values this set by name (`true`) or number (`false`) whatever `EnumValuesByName` says. `keepRetired` keeps or leaves out this set's retired members, whatever `KeepRetiredEnumMembers` says. |
 | `AddProvider<TProvider>(ServiceLifetime lifetime = Singleton)` | Adds an `ILookupProvider`. Use `Scoped` for one that uses a scoped `DbContext`. |
 | `AddScopedProvider<TProvider>(ServiceLifetime lifetime = Scoped)` | Adds an `IScopedLookupProvider`. |
 | `AddScope<TScope>()` | Registers an `ILookupScope`. Replaces any scope registered before. |
@@ -30,6 +30,7 @@ Namespace `MasonLab.Lookups`.
 | `CacheDuration` | 1 hour | How long a set stays cached. Needs a `HybridCache`. |
 | `CachePrefix` | `lookups` | The prefix of every cache key and tag. |
 | `EnumValuesByName` | `false` | Values enum sets' entries by member name instead of number, except a set registered with its own `valuesByName`. Other sets are unchanged. |
+| `KeepRetiredEnumMembers` | `false` | Keeps retired enum members (`[Obsolete]` or `isRetired`) with the attribute `"retired": "true"`, so old rows show their label and clients leave them out of options; except a set registered with its own `keepRetired`. |
 
 ### ILookups
 
@@ -41,6 +42,7 @@ Namespace `MasonLab.Lookups`.
 | `AllKeys()` | Every shared and scoped key, ordered, without duplicates. |
 | `InvalidateAsync(key, ct)` | Evicts the set `key`: the shared set, and the scoped set of that key for every scope. |
 | `InvalidateScopedAsync(key, scope = null, ct)` | Evicts a scoped set for one scope, or for every scope when `scope` is null. |
+| `InvalidateScopeAsync(scope, ct)` | Evicts every scoped set of `scope`, whatever its key. Shared sets and other scopes keep theirs. |
 | `InvalidateAllAsync(ct)` | Evicts every cached set, shared and scoped, of every scope. |
 
 ### Providers and scope
@@ -79,7 +81,8 @@ Namespace `MasonLab.Lookups`.
 | `LookupKeys.IsWellFormed(key)` | An ASCII letter, then letters, digits, `.`, `_` or `-`. |
 | `LookupKeys.Split(keys)` | The keys of a comma-separated list, trimmed, empty items dropped. |
 | `LookupKeys.Check(keys, out distinct)` | The keys without duplicates, or the refusal. |
-| `EnumLookups.From<TEnum>(isRetired, attributes)` | An enum's entries. |
+| `EnumLookups.From<TEnum>(isRetired, attributes, keepRetired = false)` | An enum's entries; retired members left out, or kept with the attribute `retired` set to `true`. |
+| `EnumLookups.RetiredAttribute`, `EnumLookups.IsRetired(entry)` | The `retired` attribute, and whether an entry has it set to `true`. |
 | `EnumLookups.Relabel(entries, labels)` | The entries with labels replaced by name. |
 | `EnumLookups.Humanize(name)` | `DateTime` to "Date Time", `URLPath` to "URL Path". |
 
@@ -169,12 +172,13 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 | `LookupRequest` | `url` and `eTag` (null when nothing is held). |
 | `LookupRequestError` | `status` and `url` of a refused request. |
 | `lookupLabel(entries, value, fallback?)` | A label by value or name. |
-| `lookupOptions(entries, by = 'value')` | Select options valued by value or by name. |
+| `lookupOptions(entries, by = 'value')` | Select options valued by value or by name. Retired entries are left out. |
+| `isRetiredLookup(entry)` | Whether the entry is a retired enum member kept only for its label. |
 | `LookupEntry`, `LookupSet`, `LookupCatalogue`, `LookupOption` | The types. |
 
 ## @masonlab/ng-lookups
 
-Re-exports the types and the two helpers above.
+Re-exports the types and the three helpers above.
 
 | Export | What it does |
 | --- | --- |
@@ -198,7 +202,8 @@ Library `masonlab_lookups`, exported again by `masonlab_lookups_http` and `mason
 | `ScopedLookupClient(url, scope:, transport:)` | A scope's own sets: `load(keys)`, `scope`, `error`, `entries`, `label`, `options`, `enumOptions`, `forget(keys)`, `reset(scope)`, `subscribe`, `changes`, `dispose`. |
 | `LookupCatalogue`, `LookupSet`, `LookupEntry` | The JSON the server sends; `fromJson` throws `FormatException` on another shape. Entries compare by value, name, label and attributes. |
 | `lookupLabel(entries, value, fallback:)` | The label for a value or name; an enum by its name. |
-| `lookupOptions(entries, by:)`, `LookupOption`, `LookupOptionValue` | Entries as dropdown options, bound by value or by name. |
+| `lookupOptions(entries, by:)`, `LookupOption`, `LookupOptionValue` | Entries as dropdown options, bound by value or by name. Retired entries are left out. |
+| `isRetiredLookup(entry)` | Whether the entry is a retired enum member kept only for its label. |
 | `LookupTransport`, `LookupRequest` | `Future<LookupCatalogue?> Function(LookupRequest)`: null on `304`. |
 | `LookupRequestException` | A status other than 2xx or 304: `status`, `url`. |
 | `httpLookupTransport({client, headers})` | In `masonlab_lookups_http`. |

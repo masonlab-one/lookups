@@ -4,7 +4,8 @@ namespace MasonLab.Lookups;
 
 /// <summary>
 /// The sets registered with <see cref="LookupsBuilder.AddEnum{TEnum}"/>, built once at first use, valued by name when the set
-/// asks for it, or else when <see cref="LookupOptions.EnumValuesByName"/> is on.
+/// asks for it, or else when <see cref="LookupOptions.EnumValuesByName"/> is on, and keeping retired members the same
+/// way (<see cref="LookupOptions.KeepRetiredEnumMembers"/>).
 /// </summary>
 internal sealed class EnumLookupProvider(IEnumerable<EnumLookupSet> sets, IOptions<LookupOptions> options) : ILookupProvider
 {
@@ -18,9 +19,14 @@ internal sealed class EnumLookupProvider(IEnumerable<EnumLookupSet> sets, IOptio
         }
 
         var byName = options.Value.EnumValuesByName;
+        var keepRetired = options.Value.KeepRetiredEnumMembers;
         return all.ToDictionary(
             set => set.Key,
-            set => set.ValuesByName ?? byName ? EnumLookups.ValuedByName(set.Build()) : set.Build(),
+            set =>
+            {
+                var entries = set.Build(set.KeepRetired ?? keepRetired);
+                return set.ValuesByName ?? byName ? EnumLookups.ValuedByName(entries) : entries;
+            },
             StringComparer.OrdinalIgnoreCase);
     });
 

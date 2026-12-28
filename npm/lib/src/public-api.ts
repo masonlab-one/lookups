@@ -1,5 +1,5 @@
 export type { LookupCatalogue, LookupEntry, LookupOption, LookupSet } from '@masonlab/lookups';
-export { lookupLabel, lookupOptions } from '@masonlab/lookups';
+export { isRetiredLookup, lookupLabel, lookupOptions } from '@masonlab/lookups';
 export { httpClientTransport } from './http-client-transport';
 export { injectLookups } from './inject-lookups';
 export { injectScopedLookups } from './inject-scoped-lookups';

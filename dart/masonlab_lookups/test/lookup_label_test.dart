@@ -30,4 +30,20 @@ void main() {
     ]);
     expect(lookupOptions(entries, by: LookupOptionValue.name).map((option) => option.value), ['low', 'normal']);
   });
+
+  test('retired entries still give their label but are left out of the options', () {
+    const withRetired = [
+      ...entries,
+      LookupEntry(value: '9', name: 'critical', label: 'Critical', attributes: {'retired': 'true'}),
+    ];
+
+    expect(lookupLabel(withRetired, 9), 'Critical');
+    expect(lookupOptions(withRetired).map((option) => option.value), ['0', '5']);
+    expect(lookupOptions(withRetired, by: LookupOptionValue.name).map((option) => option.value), ['low', 'normal']);
+    expect(isRetiredLookup(withRetired[2]), isTrue);
+    expect(
+      isRetiredLookup(const LookupEntry(value: '2', name: 'two', label: 'Two', attributes: {'retired': 'false'})),
+      isFalse,
+    );
+  });
 }
