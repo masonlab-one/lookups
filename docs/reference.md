@@ -100,14 +100,14 @@ A key registered twice, ignoring case, throws `InvalidOperationException` at fir
 
 | Member | What it does |
 | --- | --- |
-| `AddLookupInvalidation(this DbContextOptionsBuilder options, IServiceProvider services)` | Adds the interceptor that evicts table sets after a successful `SaveChanges` that added, changed or deleted their rows. Throws `InvalidOperationException` when no table set is registered. |
+| `AddLookupInvalidation(this DbContextOptionsBuilder options, IServiceProvider services)` | Adds the interceptor that evicts table sets once a `SaveChanges` that added, changed or deleted their rows is committed: when the save returns, or at the commit of the transaction it ran in (`BeginTransaction`, `TransactionScope`). Throws `InvalidOperationException` when no table set is registered. |
 
 ### ITableLookups
 
 | Member | What it does |
 | --- | --- |
 | `KeysFor<TEntity>()` | The keys of every table set over `TEntity` or one of its base types, ordered. |
-| `InvalidateAsync<TEntity>(ct)` | Evicts those sets. For `ExecuteUpdate`, `ExecuteDelete`, raw SQL and saves inside your own transaction. |
+| `InvalidateAsync<TEntity>(ct)` | Evicts those sets. For `ExecuteUpdate`, `ExecuteDelete`, raw SQL and saves inside a transaction of a non-relational provider. |
 
 ## MasonLab.Lookups.AspNetCore
 

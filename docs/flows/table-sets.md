@@ -78,7 +78,14 @@ sequenceDiagram
     I->>I: Country changed, so set "country"
     D->>D: Write to the database
     D->>I: SavedChanges
-    I->>H: Evict "country"
+    alt No transaction of yours
+        I->>H: Evict "country"
+    else Inside BeginTransaction or a TransactionScope
+        I->>I: Hold "country" until the commit
+        W->>D: CommitAsync (or the scope completes)
+        D->>I: TransactionCommitted
+        I->>H: Evict "country"
+    end
     C->>H: Next GET /lookups (If-None-Match: old ETag)
     H-->>C: Miss, table read, new ETag, 200 with new sets
 ```
@@ -87,6 +94,17 @@ sequenceDiagram
 - A change to a derived type evicts the sets over its base types too: saving a `TimeUnit` evicts a set over `Unit`.
 - A failed or cancelled save evicts nothing.
 - Sync `SaveChanges` evicts too.
+- A save inside a transaction opened with `BeginTransaction` is evicted when that transaction commits, so a read
+  between the save and the commit cannot cache the old rows again. Several saves in one transaction are evicted together
+  at the commit; a rollback evicts nothing.
+- A save inside a `TransactionScope` is evicted when the scope completes; a scope disposed without `Complete()` evicts
+  nothing.
+- A transaction passed in with `UseTransaction` may be committed on the `DbTransaction` itself, where EF Core sees no
+  commit, so its saves are evicted when `SaveChanges` returns and again at a commit made through EF Core.
+- Waiting for the commit needs a relational provider. With other providers (Cosmos DB, MongoDB) a save is evicted when
+  `SaveChanges` returns; inside their transactions, call `InvalidateAsync<TEntity>()` after the commit.
+- The interceptor opens a service scope only when a save changed rows of a table set. Saves of other tables cost a
+  look at the change tracker and nothing more.
 
 ## Changes the interceptor cannot see
 
@@ -102,7 +120,7 @@ await tables.InvalidateAsync<Country>(cancellationToken);
 | Change | What to do |
 | --- | --- |
 | `ExecuteUpdate`, `ExecuteDelete`, raw SQL | Call `InvalidateAsync<TEntity>()` after it. |
-| A save inside a transaction you opened | The set is evicted when `SaveChanges` returns, before the commit; a read in between caches the old rows. Call `InvalidateAsync<TEntity>()` after `CommitAsync()`. |
+| A save inside a transaction of a non-relational provider | Call `InvalidateAsync<TEntity>()` after the commit. |
 | Another app or a migration writes the table | Call `InvalidateAsync<TEntity>()` from wherever you learn of it, or let `CacheDuration` expire the set. |
 
 `KeysFor<TEntity>()` lists the keys that `InvalidateAsync<TEntity>()` would evict.
