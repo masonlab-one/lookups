@@ -7,6 +7,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Added
 
 - `AddEnum(..., valuesByName: true | false)`: one enum set chooses values by name or by number, whatever
