@@ -1,6 +1,6 @@
 # Caching and eviction
 
-_Step 5 of 9 in the [reading order](../README.md#reading-order)._
+_Step 6 of 11 in the [reading order](../README.md#reading-order)._
 
 Lookup sets are read far more often than they change, so each set is cached on its own. The package caches through
 the `HybridCache` abstraction, so any implementation works: Microsoft's `Microsoft.Extensions.Caching.Hybrid`,
@@ -61,6 +61,9 @@ sequenceDiagram
 | `InvalidateAsync("country")` | The shared set `country`. The catalogue ETag changes at the next read. |
 | `InvalidateScopedAsync("team", "org-7")` | The `team` set of organization `org-7` only. |
 | `InvalidateScopedAsync("team")` | The `team` set of every organization. |
+
+Table sets registered with `AddTable` are evicted for you when a `SaveChanges` changes their rows (see
+[Table sets](table-sets.md)).
 
 Enum sets never need eviction: they change only with a deployment, and a new process starts with an empty cache.
 

@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-_Step 9 of 9 in the [reading order](README.md#reading-order)._
+_Step 11 of 11 in the [reading order](README.md#reading-order)._
 
 ## "The lookup set key 'x' is served by more than one provider"
 
@@ -17,7 +17,10 @@ than picking one, because which one won would depend on registration order.
 
 ## A label changed in the database but the app shows the old one
 
-The set is cached. Call `InvalidateAsync(key)` (or `InvalidateScopedAsync`) after the write. With several servers and
+The set is cached. Call `InvalidateAsync(key)` (or `InvalidateScopedAsync`) after the write. For a set registered with
+`AddTable`, check that the context has `AddLookupInvalidation(services)`, and that the write went through `SaveChanges`:
+`ExecuteUpdate`, `ExecuteDelete`, raw SQL and saves inside your own transaction need
+`ITableLookups.InvalidateAsync<TEntity>()` (see [Table sets](flows/table-sets.md)). With several servers and
 no backplane, others keep the old set until `CacheDuration` passes (see [Caching and eviction](flows/caching.md)).
 
 ## Every request returns 200, never 304
@@ -45,6 +48,16 @@ stable `name`.
 
 No. `@masonlab/lookups` works in any JavaScript app, and the endpoints return plain JSON with standard ETag headers,
 so any client can use them directly. The Angular package adds signals, start-up loading and the scope reset.
+
+## "AddLookupInvalidation needs at least one table set"
+
+`AddLookupInvalidation(services)` ran in a context's options, but no `AddTable` or `AddTableEntries` was registered.
+Register the table sets with `AddLookups()` before the context is first created, or remove the call.
+
+## "The table lookup set 'x' is registered twice"
+
+Two `AddTable` calls use the same key, ignoring case. With `AddLookupInvalidation`, the first context the app creates
+throws it; without, the first catalogue read.
 
 ## Previous and next
 

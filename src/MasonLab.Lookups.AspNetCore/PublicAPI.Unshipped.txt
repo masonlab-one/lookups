@@ -1,9 +1,1 @@
 #nullable enable
-MasonLab.Lookups.AspNetCore.LookupEndpointRouteBuilderExtensions
-MasonLab.Lookups.AspNetCore.LookupKeySchemaTransformer
-MasonLab.Lookups.AspNetCore.LookupKeySchemaTransformer.LookupKeySchemaTransformer() -> void
-MasonLab.Lookups.AspNetCore.LookupKeySchemaTransformer.TransformAsync(Microsoft.OpenApi.OpenApiSchema! schema, Microsoft.AspNetCore.OpenApi.OpenApiSchemaTransformerContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-MasonLab.Lookups.AspNetCore.LookupOpenApiOptionsExtensions
-static MasonLab.Lookups.AspNetCore.LookupEndpointRouteBuilderExtensions.MapLookups(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "lookups") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
-static MasonLab.Lookups.AspNetCore.LookupEndpointRouteBuilderExtensions.MapScopedLookups(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "scoped-lookups") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
-static MasonLab.Lookups.AspNetCore.LookupOpenApiOptionsExtensions.AddLookupKeys(this Microsoft.AspNetCore.OpenApi.OpenApiOptions! options) -> Microsoft.AspNetCore.OpenApi.OpenApiOptions!

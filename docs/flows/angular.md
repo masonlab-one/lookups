@@ -1,6 +1,6 @@
 # The Angular stores
 
-_Step 6 of 9 in the [reading order](../README.md#reading-order)._
+_Step 7 of 11 in the [reading order](../README.md#reading-order)._
 
 `@masonlab/ng-lookups` holds the catalogue in signals, so every component reads the same sets without fetching them.
 It supports Angular 20, 21 and 22 and needs no state library. The stores are signal views of the framework-free

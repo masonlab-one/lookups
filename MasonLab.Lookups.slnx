@@ -2,8 +2,10 @@
   <Folder Name="/src/">
     <Project Path="src/MasonLab.Lookups/MasonLab.Lookups.csproj" />
     <Project Path="src/MasonLab.Lookups.AspNetCore/MasonLab.Lookups.AspNetCore.csproj" />
+    <Project Path="src/MasonLab.Lookups.EntityFrameworkCore/MasonLab.Lookups.EntityFrameworkCore.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MasonLab.Lookups.Tests/MasonLab.Lookups.Tests.csproj" />
+    <Project Path="tests/MasonLab.Lookups.EntityFrameworkCore.Tests/MasonLab.Lookups.EntityFrameworkCore.Tests.csproj" />
   </Folder>
 </Solution>

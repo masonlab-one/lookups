@@ -1,6 +1,6 @@
 # The catalogue and its ETag
 
-_Step 2 of 9 in the [reading order](../README.md#reading-order)._
+_Step 2 of 11 in the [reading order](../README.md#reading-order)._
 
 Every shared set your app serves is one **catalogue** with one **ETag**. A client that holds any part of it asks
 "has anything changed since this ETag?" and gets either the new sets or a `304 Not Modified` with no body.

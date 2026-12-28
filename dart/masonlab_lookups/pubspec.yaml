@@ -1,0 +1,14 @@
+name: masonlab_lookups
+description: Every dropdown's options and every badge's label from one lookup catalogue, fetched once and revalidated by ETag, plus per-tenant sets. Pure Dart.
+version: 0.1.0
+homepage: https://docs.masonlab.one/packages/lookups/
+documentation: https://docs.masonlab.one/packages/lookups/
+repository: https://github.com/masonlab-one/lookups/tree/main/dart/masonlab_lookups
+issue_tracker: https://github.com/masonlab-one/lookups/issues
+topics: [lookups, dropdown, etag, reference-data, multi-tenant]
+resolution: workspace
+environment:
+  sdk: ^3.8.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

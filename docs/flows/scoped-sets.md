@@ -1,6 +1,6 @@
 # Scoped sets
 
-_Step 4 of 9 in the [reading order](../README.md#reading-order)._
+_Step 5 of 11 in the [reading order](../README.md#reading-order)._
 
 Some lists differ per tenant: an organization's teams, its cost centres, its custom ticket types. Those are **scoped
 sets**. They are served from their own endpoint, cached per scope, and never mixed into the shared catalogue.
@@ -72,5 +72,5 @@ See [Caching and eviction](caching.md) for what each call removes.
 
 ## Previous and next
 
-- Previous: [Enum sets](enum-sets.md)
+- Previous: [Table sets](table-sets.md)
 - Next: [Caching and eviction](caching.md)
