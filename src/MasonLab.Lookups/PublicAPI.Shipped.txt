@@ -115,3 +115,7 @@ static MasonLab.Lookups.LookupResult.operator ==(MasonLab.Lookups.LookupResult? 
 static MasonLab.Lookups.LookupServiceCollectionExtensions.AddLookups(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.Lookups.LookupOptions!>? configure = null) -> MasonLab.Lookups.LookupsBuilder!
 static MasonLab.Lookups.LookupSet.operator !=(MasonLab.Lookups.LookupSet? left, MasonLab.Lookups.LookupSet? right) -> bool
 static MasonLab.Lookups.LookupSet.operator ==(MasonLab.Lookups.LookupSet? left, MasonLab.Lookups.LookupSet? right) -> bool
+MasonLab.Lookups.ILookups.InvalidateAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Lookups.LookupOptions.EnumValuesByName.get -> bool
+MasonLab.Lookups.LookupOptions.EnumValuesByName.set -> void
+static MasonLab.Lookups.EnumLookups.ValuedByName(System.Collections.Generic.IReadOnlyList<MasonLab.Lookups.LookupEntry!>! entries) -> System.Collections.Generic.IReadOnlyList<MasonLab.Lookups.LookupEntry!>!

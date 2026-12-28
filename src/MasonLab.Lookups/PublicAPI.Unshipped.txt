@@ -1,5 +1,3 @@
 #nullable enable
-MasonLab.Lookups.ILookups.InvalidateAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-MasonLab.Lookups.LookupOptions.EnumValuesByName.get -> bool
-MasonLab.Lookups.LookupOptions.EnumValuesByName.set -> void
-static MasonLab.Lookups.EnumLookups.ValuedByName(System.Collections.Generic.IReadOnlyList<MasonLab.Lookups.LookupEntry!>! entries) -> System.Collections.Generic.IReadOnlyList<MasonLab.Lookups.LookupEntry!>!
+*REMOVED*MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null) -> MasonLab.Lookups.LookupsBuilder!
+MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null, bool? valuesByName = null) -> MasonLab.Lookups.LookupsBuilder!

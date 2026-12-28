@@ -3,8 +3,8 @@ using Microsoft.Extensions.Options;
 namespace MasonLab.Lookups;
 
 /// <summary>
-/// The sets registered with <see cref="LookupsBuilder.AddEnum{TEnum}"/>, built once at first use, valued by name when
-/// <see cref="LookupOptions.EnumValuesByName"/> is on.
+/// The sets registered with <see cref="LookupsBuilder.AddEnum{TEnum}"/>, built once at first use, valued by name when the set
+/// asks for it, or else when <see cref="LookupOptions.EnumValuesByName"/> is on.
 /// </summary>
 internal sealed class EnumLookupProvider(IEnumerable<EnumLookupSet> sets, IOptions<LookupOptions> options) : ILookupProvider
 {
@@ -20,7 +20,7 @@ internal sealed class EnumLookupProvider(IEnumerable<EnumLookupSet> sets, IOptio
         var byName = options.Value.EnumValuesByName;
         return all.ToDictionary(
             set => set.Key,
-            set => byName ? EnumLookups.ValuedByName(set.Build()) : set.Build(),
+            set => set.ValuesByName ?? byName ? EnumLookups.ValuedByName(set.Build()) : set.Build(),
             StringComparer.OrdinalIgnoreCase);
     });
 

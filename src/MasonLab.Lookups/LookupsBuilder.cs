@@ -14,13 +14,16 @@ public sealed class LookupsBuilder
 
     /// <summary>
     /// Serves <typeparamref name="TEnum"/> as the set <paramref name="key"/> (see <see cref="EnumLookups.From{TEnum}"/>).
-    /// <paramref name="labels"/> replaces the label of the members it names.
+    /// <paramref name="labels"/> replaces the label of the members it names. <paramref name="valuesByName"/> values
+    /// this set by member name (<c>true</c>) or by number (<c>false</c>); left out, the set follows
+    /// <see cref="LookupOptions.EnumValuesByName"/>.
     /// </summary>
     public LookupsBuilder AddEnum<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] TEnum>(
         string key,
         IReadOnlyDictionary<string, string>? labels = null,
         Func<TEnum, bool>? isRetired = null,
-        Func<TEnum, IReadOnlyDictionary<string, string>?>? attributes = null)
+        Func<TEnum, IReadOnlyDictionary<string, string>?>? attributes = null,
+        bool? valuesByName = null)
         where TEnum : struct, Enum
     {
         if (!LookupKeys.IsWellFormed(key))
@@ -32,7 +35,7 @@ public sealed class LookupsBuilder
         {
             var entries = EnumLookups.From(isRetired, attributes);
             return labels is null ? entries : EnumLookups.Relabel(entries, labels);
-        }));
+        }, valuesByName));
         Services.TryAddEnumerable(ServiceDescriptor.Singleton<ILookupProvider, EnumLookupProvider>());
         return this;
     }

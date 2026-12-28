@@ -96,7 +96,7 @@ internal sealed class Lookups(
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         if (_cache is not null)
         {
-            await _cache.RemoveByTagAsync(SetTag(key), cancellationToken);
+            await _cache.RemoveByTagAsync([SetTag(key), ScopedSetTag(key)], cancellationToken);
         }
     }
 

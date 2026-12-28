@@ -39,6 +39,10 @@ dotnet add package MasonLab.Lookups.AspNetCore
 yourself. That includes its source generator, which runs in your app's build and adds your XML comments to the
 OpenAPI document.
 
+On .NET 11 the `MasonLab.Lookups` package lists no dependencies. It needs nothing beyond the shared framework:
+`Microsoft.Extensions.Caching.Abstractions`, `Options` and `DependencyInjection.Abstractions` ship in .NET 11 itself, so
+NuGet leaves them out. On .NET 10 they come as packages.
+
 ```csharp
 builder.Services.AddHybridCache();                 // optional: sets are cached when a HybridCache is registered
 builder.Services.AddLookups()

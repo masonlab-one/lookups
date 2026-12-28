@@ -58,7 +58,7 @@ sequenceDiagram
 
 | Call | Removes |
 | --- | --- |
-| `InvalidateAsync("country")` | The shared set `country`. The catalogue ETag changes at the next read. |
+| `InvalidateAsync("country")` | The set `country`: the shared set, and a scoped set of that key for every organization. The catalogue ETag changes at the next read. |
 | `InvalidateScopedAsync("team", "org-7")` | The `team` set of organization `org-7` only. |
 | `InvalidateScopedAsync("team")` | The `team` set of every organization. |
 | `InvalidateAllAsync()` | Every cached set, shared and scoped, of every organization, such as after a bulk import. |
