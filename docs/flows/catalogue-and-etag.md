@@ -2,8 +2,9 @@
 
 _Step 2 of 11 in the [reading order](../README.md#reading-order)._
 
-Every shared set your app serves is one **catalogue** with one **ETag**. A client that holds any part of it asks
-"has anything changed since this ETag?" and gets either the new sets or a `304 Not Modified` with no body.
+Every shared set your app serves is one **catalogue** with one **ETag**. A request for some of the sets gets an ETag
+of just those sets. A client asks "has anything changed since this ETag?" and gets either the new sets or a
+`304 Not Modified` with no body.
 
 ## How a request is answered
 
@@ -18,10 +19,10 @@ sequenceDiagram
 
     C->>E: GET /lookups/priority,country (If-None-Match: "ab12...")
     E->>E: Split and check the keys
-    L->>H: Each set of every provider
+    L->>H: Each set asked
     H-->>L: Cached entries
     H->>P: Only on a miss: GetEntriesAsync(key)
-    L->>L: Order the sets by key, compute the catalogue ETag
+    L->>L: Keep the order asked, compute the ETag of these sets
     alt If-None-Match names the ETag
         E-->>C: 304 Not Modified
     else
@@ -46,14 +47,14 @@ sequenceDiagram
 - Fields are separated by control characters, so `("ab", "c")` and `("a", "bc")` never hash the same.
 - Attributes are hashed in name order, so building the dictionary in another order changes nothing.
 
-## Subsets share the catalogue's ETag
+## Each subset has its own ETag
 
-`GET /lookups/priority` and `GET /lookups/country` both answer with the **whole catalogue's** ETag, not one per
-subset. A client that loaded two subsets on two screens holds one version, and revalidates both with one value. The
-cost is that a change to any set makes every subset's `If-None-Match` miss once.
+`GET /lookups/priority` and `GET /lookups/country` each answer with an ETag of the sets they return, computed the same
+way as the whole catalogue's. So an ETag only ever confirms the response it came with: a client that reuses one ETag
+across URLs gets `200` with the sets, never a `304` for sets it does not hold. A change to `country` leaves the
+`priority` ETag as it was, and only the sets asked are read.
 
-Scoped sets are the exception: they answer with an ETag over just the sets asked, because each tenant has its own
-version (see [Scoped sets](scoped-sets.md)).
+Scoped sets work the same way, per scope (see [Scoped sets](scoped-sets.md)).
 
 ## Refused requests
 

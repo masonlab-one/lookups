@@ -70,10 +70,33 @@ That maps:
 | Request | Answer |
 | --- | --- |
 | `GET /api/lookups` | Every shared set, with an `ETag` header. |
-| `GET /api/lookups/priority,country` | Only the sets named, under the same ETag. |
+| `GET /api/lookups/priority,country` | Only the sets named, with an ETag of those sets. |
 | Either, with `If-None-Match` naming the current ETag | `304 Not Modified`, no body. |
 
 Add `options.AddLookupKeys()` inside `AddOpenApi(...)` so the OpenAPI document lists every key as an enum.
+
+### Apps with controllers
+
+`MapLookups()` and `MapScopedLookups()` are minimal API endpoints. They run beside `MapControllers()` and appear in
+the same OpenAPI document, but MVC settings do not reach them. Authorization is the one to check:
+
+| How the app requires a signed-in user | Covers the lookup endpoints |
+| --- | --- |
+| `[Authorize]` on controllers or a base controller | No |
+| A global `AuthorizeFilter` in `AddControllers(...)` | No |
+| `app.MapControllers().RequireAuthorization()` | No |
+| `FallbackPolicy` in `AddAuthorization(...)` | Yes |
+| `RequireAuthorization()` on the group the method returns | Yes |
+
+Where the answer is no, anyone can read the lookups until you protect the group:
+
+```csharp
+app.MapControllers();
+app.MapGroup("/api").MapLookups().RequireAuthorization();
+```
+
+With Swashbuckle, also call `builder.Services.AddEndpointsApiExplorer()`. Without it the document lists only the
+controllers. `AddOpenApi()` needs no extra call.
 
 ## 4. Read them in Angular
 

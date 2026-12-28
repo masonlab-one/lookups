@@ -35,6 +35,10 @@ that with:
 dotnet add package MasonLab.Lookups.AspNetCore
 ```
 
+`MasonLab.Lookups.AspNetCore` brings `Microsoft.AspNetCore.OpenApi` with all its assets, as if you had installed it
+yourself. That includes its source generator, which runs in your app's build and adds your XML comments to the
+OpenAPI document.
+
 ```csharp
 builder.Services.AddHybridCache();                 // optional: sets are cached when a HybridCache is registered
 builder.Services.AddLookups()
@@ -91,6 +95,18 @@ lookups.label('priority', 5); // "Normal"
 ```
 
 The [getting started guide](https://docs.masonlab.one/packages/lookups/getting-started/) walks through both sides.
+
+## Using controllers
+
+The endpoints work beside MVC controllers and need no controller of their own. Protect them where you map them:
+an MVC filter such as `AuthorizeFilter`, or `app.MapControllers().RequireAuthorization()`, covers controllers only.
+
+```csharp
+app.MapControllers();
+app.MapGroup("/api").MapLookups().RequireAuthorization();
+```
+
+See [Apps with controllers](https://docs.masonlab.one/packages/lookups/getting-started/#apps-with-controllers).
 
 ## What it does not do
 

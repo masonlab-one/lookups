@@ -29,17 +29,19 @@ Namespace `MasonLab.Lookups`.
 | --- | --- | --- |
 | `CacheDuration` | 1 hour | How long a set stays cached. Needs a `HybridCache`. |
 | `CachePrefix` | `lookups` | The prefix of every cache key and tag. |
+| `EnumValuesByName` | `false` | Values every enum set's entries by member name instead of number. Other sets are unchanged. |
 
 ### ILookups
 
 | Member | What it does |
 | --- | --- |
 | `GetCatalogueAsync(ct)` | Every shared set, ordered by key, under one ETag. Throws `InvalidOperationException` when two providers serve the same key. |
-| `GetSetsAsync(keys, ct)` | The shared sets named, in the order asked, under the whole catalogue's ETag. A `LookupResult`. |
+| `GetSetsAsync(keys, ct)` | The shared sets named, in the order asked, under an ETag of those sets. Reads only those sets. A `LookupResult`. |
 | `GetScopedSetsAsync(keys, ct)` | The current scope's sets named, under an ETag of those sets. A `LookupResult`. |
 | `AllKeys()` | Every shared and scoped key, ordered, without duplicates. |
 | `InvalidateAsync(key, ct)` | Evicts a shared set. |
 | `InvalidateScopedAsync(key, scope = null, ct)` | Evicts a scoped set for one scope, or for every scope when `scope` is null. |
+| `InvalidateAllAsync(ct)` | Evicts every cached set, shared and scoped, of every scope. |
 
 ### Providers and scope
 
@@ -116,18 +118,52 @@ Namespace `MasonLab.Lookups.AspNetCore`.
 | `MapLookups(this IEndpointRouteBuilder endpoints, string pattern = "lookups")` | Maps `GET {pattern}` (operation `GetLookups`) and `GET {pattern}/{keys}` (`GetLookupSets`), tagged `Lookups`. Returns the group, for `RequireAuthorization()` and the like. |
 | `MapScopedLookups(this IEndpointRouteBuilder endpoints, string pattern = "scoped-lookups")` | Maps `GET {pattern}/{keys}` (`GetScopedLookupSets`). |
 | `AddLookupKeys(this OpenApiOptions options)` | Lists every key as an enum on `LookupSet.key` in the OpenAPI document. |
+| `AddLookupKeys<T>(this OpenApiOptions options, string property)` | Lists every key as an enum on `property` (its JSON name) of your own type `T`. Call once per type. |
 | `LookupKeySchemaTransformer` | The transformer `AddLookupKeys` adds. |
 
 Every answer carries `ETag` and `Cache-Control: private, max-age=0, must-revalidate`, so browsers and proxies keep a
 copy but always ask before using it. `If-None-Match` is compared weakly, so `W/"..."` from a compressing proxy still
 matches. Refusals are problem details with a `code` extension holding the `LookupError` name.
 
+### Fit the endpoints into your app
+
+The endpoints are minimal API endpoints in the group each `Map` method returns. Anything you add to that group
+applies to every lookup endpoint in it:
+
+```csharp
+app.MapGroup("/api").MapLookups()
+    .RequireAuthorization()                                  // then document the 401 too:
+    .ProducesProblem(StatusCodes.Status401Unauthorized)
+    .AddEndpointFilter<AuditFilter>()                        // your validation, logging or dispatcher hooks
+    .WithMetadata(new SkipOrganizationCheckAttribute());    // markers your own middleware reads
+```
+
+- **The app's pipeline.** Middleware runs as for any endpoint. MVC filters, and handlers that only run through your
+  own dispatcher, do not: add the same checks as endpoint filters on the group.
+- **Authorization and 401.** The package adds no auth metadata, because only your app knows the policy. `403` is
+  documented on the scoped route because the package itself answers it outside any scope.
+- **Exempt from a scope requirement.** The scoped endpoint reads the scope through `ILookupScope` and answers `403`
+  itself outside one. If your app also guards every route with its own scope check, exempt the group the way that
+  check expects, such as with a marker attribute through `WithMetadata`.
+- **Your own error codes.** Refusals go through `IProblemDetailsService` when one is registered, so
+  `CustomizeProblemDetails` can rename the `code`:
+
+```csharp
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    if (context.ProblemDetails.Extensions.TryGetValue("code", out var code) && code is "UnknownKey")
+    {
+        context.ProblemDetails.Extensions["code"] = "Lookups.NotFound";
+    }
+});
+```
+
 ## @masonlab/lookups
 
 | Export | What it does |
 | --- | --- |
 | `LookupClient<K>(url, transport = fetchTransport())` | `load()`, `entries`, `label`, `options`, `enumOptions`, `subscribe(listener)`; getters `loaded`, `error`, `eTag`, `keys`. |
-| `ScopedLookupClient<K>(url, scope, transport = fetchTransport())` | `load(...keys)`, `entries`, `label`, `options`, `forget(...keys)`, `reset(scope)`, `subscribe(listener)`; getters `scope`, `error`. |
+| `ScopedLookupClient<K>(url, scope, transport = fetchTransport())` | `load(...keys)`, `entries`, `label`, `options`, `enumOptions`, `forget(...keys)`, `reset(scope)`, `subscribe(listener)`; getters `scope`, `error`. |
 | `fetchTransport({ fetch?, init? })` | The default transport: sends `If-None-Match`, `null` on 304, rejects with `LookupRequestError` otherwise. |
 | `LookupTransport` | `(request: LookupRequest) => Promise<LookupCatalogue \| null>`, for any other HTTP client. |
 | `LookupRequest` | `url` and `eTag` (null when nothing is held). |
@@ -146,7 +182,7 @@ Re-exports the types and the two helpers above.
 | `injectLookups<K>()` | The `LookupStore`. |
 | `injectScopedLookups<K>()` | The `ScopedLookupStore`. Throws when `scopedUrl` or `scope` is missing. |
 | `LookupStore` | `load()`, `entries`, `label`, `options`, `enumOptions`; signals `loaded`, `error`, `eTag`, `keys`. |
-| `ScopedLookupStore` | `load(...keys)`, `entries`, `label`, `options`, `forget(...keys)`, `reset(scope)`; signals `scope`, `error`. |
+| `ScopedLookupStore` | `load(...keys)`, `entries`, `label`, `options`, `enumOptions`, `forget(...keys)`, `reset(scope)`; signals `scope`, `error`. |
 | `httpClientTransport(http)` | A `LookupTransport` over `HttpClient`; the stores use it. |
 | `LOOKUPS_CONFIG` | The injection token holding the options. |
 | `LookupsOptions` | The options type. |

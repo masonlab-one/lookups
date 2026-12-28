@@ -35,6 +35,17 @@ public sealed class EnumLookupsTests
         Assert.Equal("Csv", entries[0].Name);
     }
 
+    [Fact]
+    public void Valued_by_name_keeps_order_labels_and_attributes()
+    {
+        var entries = EnumLookups.ValuedByName(EnumLookups.From<Colour>(
+            attributes: colour => colour == Colour.Green ? new Dictionary<string, string> { ["hex"] = "#0f0" } : null));
+
+        Assert.Equal(["Green", "Red", "Blue", "Navy"], entries.Select(entry => entry.Value));
+        Assert.Equal(["Green", "Red", "Blue", "Navy"], entries.Select(entry => entry.Label));
+        Assert.Equal("#0f0", entries[0].Attributes!["hex"]);
+    }
+
     [Theory]
     [InlineData("DateTime", "Date Time")]
     [InlineData("URLPath", "URL Path")]

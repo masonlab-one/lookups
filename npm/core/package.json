@@ -1,6 +1,6 @@
 {
   "name": "@masonlab/lookups",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lookup sets for any JavaScript app: every dropdown's options and every badge's label from one catalogue, fetched once and revalidated by ETag, plus per-tenant sets that reset when the tenant changes. Works with fetch, React, Vue, Svelte and any HTTP client.",
   "keywords": [
     "lookups",

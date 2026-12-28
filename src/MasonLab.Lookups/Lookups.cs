@@ -37,14 +37,22 @@ internal sealed class Lookups(
             return refused;
         }
 
-        var catalogue = await GetCatalogueAsync(cancellationToken);
-        var unknown = distinct.Where(key => catalogue.Find(key) is null).ToList();
+        var claims = Claims(providers, provider => provider.Keys, "provider");
+        var byKey = claims.ToDictionary(claim => claim.Key, claim => claim, StringComparer.OrdinalIgnoreCase);
+        var unknown = distinct.Where(key => !byKey.ContainsKey(key)).ToList();
         if (unknown.Count > 0)
         {
             return LookupResult.Failure(LookupError.UnknownKey, unknown);
         }
 
-        return LookupResult.Success(catalogue with { Sets = [.. distinct.Select(key => catalogue.Find(key)!)] });
+        var sets = new List<LookupSet>(distinct.Count);
+        foreach (var requested in distinct)
+        {
+            var (key, provider) = byKey[requested];
+            sets.Add(new LookupSet(key, await ReadAsync(provider, key, cancellationToken)));
+        }
+
+        return LookupResult.Success(LookupCatalogue.Create(sets));
     }
 
     public async Task<LookupResult> GetScopedSetsAsync(IReadOnlyList<string> keys, CancellationToken cancellationToken = default)
@@ -110,6 +118,14 @@ internal sealed class Lookups(
         }
     }
 
+    public async Task InvalidateAllAsync(CancellationToken cancellationToken = default)
+    {
+        if (_cache is not null)
+        {
+            await _cache.RemoveByTagAsync(AllTag(), cancellationToken);
+        }
+    }
+
     /// <summary>Every (key, provider) pair; a key claimed twice, ignoring case, is a registration mistake.</summary>
     private static List<(string Key, T Provider)> Claims<T>(IEnumerable<T> all, Func<T, IReadOnlyCollection<string>> keysOf, string kind)
     {
@@ -138,7 +154,7 @@ internal sealed class Lookups(
             (provider, key),
             static async (state, token) => (LookupEntry[])[.. await state.provider.GetEntriesAsync(state.key, token)],
             EntryOptions(),
-            [SetTag(key)],
+            [SetTag(key), AllTag()],
             cancellationToken);
         return entries;
     }
@@ -156,7 +172,7 @@ internal sealed class Lookups(
             (provider, key, scope),
             static async (state, token) => (LookupEntry[])[.. await state.provider.GetEntriesAsync(state.key, state.scope, token)],
             EntryOptions(),
-            [ScopedSetTag(key), ScopeTag(scope)],
+            [ScopedSetTag(key), ScopeTag(scope), AllTag()],
             cancellationToken);
         return entries;
     }
@@ -173,4 +189,6 @@ internal sealed class Lookups(
     private string ScopedSetTag(string key) => $"{_options.CachePrefix}:scoped:{key.ToLowerInvariant()}";
 
     private string ScopeTag(string scope) => $"{_options.CachePrefix}:scope:{scope}";
+
+    private string AllTag() => $"{_options.CachePrefix}:all";
 }

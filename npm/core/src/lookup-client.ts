@@ -12,7 +12,7 @@ import type { LookupTransport } from './lookup-transport.js';
  *
  * @example
  * ```ts
- * const lookups = new LookupClient<'priority' | 'status'>('/api/lookups');
+ * const lookups = new LookupClient<'priority' | 'file-kind'>('/api/lookups');
  * await lookups.load();
  * lookups.label('priority', 5); // "Normal"
  * ```

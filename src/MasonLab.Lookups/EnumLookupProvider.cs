@@ -1,7 +1,12 @@
+using Microsoft.Extensions.Options;
+
 namespace MasonLab.Lookups;
 
-/// <summary>The sets registered with <see cref="LookupsBuilder.AddEnum{TEnum}"/>, built once at first use.</summary>
-internal sealed class EnumLookupProvider(IEnumerable<EnumLookupSet> sets) : ILookupProvider
+/// <summary>
+/// The sets registered with <see cref="LookupsBuilder.AddEnum{TEnum}"/>, built once at first use, valued by name when
+/// <see cref="LookupOptions.EnumValuesByName"/> is on.
+/// </summary>
+internal sealed class EnumLookupProvider(IEnumerable<EnumLookupSet> sets, IOptions<LookupOptions> options) : ILookupProvider
 {
     private readonly Lazy<Dictionary<string, IReadOnlyList<LookupEntry>>> _sets = new(() =>
     {
@@ -12,7 +17,11 @@ internal sealed class EnumLookupProvider(IEnumerable<EnumLookupSet> sets) : ILoo
             throw new InvalidOperationException($"The enum lookup set '{duplicate.Key}' is registered twice.");
         }
 
-        return all.ToDictionary(set => set.Key, set => set.Build(), StringComparer.OrdinalIgnoreCase);
+        var byName = options.Value.EnumValuesByName;
+        return all.ToDictionary(
+            set => set.Key,
+            set => byName ? EnumLookups.ValuedByName(set.Build()) : set.Build(),
+            StringComparer.OrdinalIgnoreCase);
     });
 
     public IReadOnlyCollection<string> Keys => _sets.Value.Keys;

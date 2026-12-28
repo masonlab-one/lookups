@@ -80,6 +80,7 @@ export type LookupTransport = (request: LookupRequest) => Promise<LookupCatalogu
 export class ScopedLookupClient<K extends string = string> {
     constructor(url: string, scope: string | null, transport?: LookupTransport);
     entries(key: K): readonly LookupEntry[];
+    enumOptions<T extends string = string>(key: K): readonly LookupOption<T>[];
     get error(): unknown;
     forget(...keys: K[]): void;
     label(key: K, value: string | number | null | undefined, fallback?: string): string;

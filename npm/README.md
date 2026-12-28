@@ -17,8 +17,8 @@ bootstrapApplication(App, {
 });
 
 // In a component
-readonly lookups = injectLookups<'colour' | 'priority'>();
-readonly colours = computed(() => this.lookups.options('colour'));
+readonly lookups = injectLookups<'priority' | 'file-kind'>();
+readonly priorities = computed(() => this.lookups.options('priority'));
 label(priority: number) {
   return this.lookups.label('priority', priority);
 }

@@ -30,8 +30,8 @@ enum-only catalogues, which are computed in memory.
 
 | Set | Cache key | Tags |
 | --- | --- | --- |
-| Shared set `priority` | `lookups:set:priority` | `lookups:set:priority` |
-| Scoped set `team` for `org-7` | `lookups:scope:org-7:team` | `lookups:scoped:team`, `lookups:scope:org-7` |
+| Shared set `priority` | `lookups:set:priority` | `lookups:set:priority`, `lookups:all` |
+| Scoped set `team` for `org-7` | `lookups:scope:org-7:team` | `lookups:scoped:team`, `lookups:scope:org-7`, `lookups:all` |
 
 Set keys are lower-cased; the scope is used as given. Each set is cached as its entries, not as a whole catalogue,
 so one changed set never throws away the others. The catalogue and its ETag are rebuilt from the cached sets on each
@@ -61,11 +61,36 @@ sequenceDiagram
 | `InvalidateAsync("country")` | The shared set `country`. The catalogue ETag changes at the next read. |
 | `InvalidateScopedAsync("team", "org-7")` | The `team` set of organization `org-7` only. |
 | `InvalidateScopedAsync("team")` | The `team` set of every organization. |
+| `InvalidateAllAsync()` | Every cached set, shared and scoped, of every organization, such as after a bulk import. |
 
 Table sets registered with `AddTable` are evicted for you when a `SaveChanges` changes their rows (see
 [Table sets](table-sets.md)).
 
 Enum sets never need eviction: they change only with a deployment, and a new process starts with an empty cache.
+
+## When a provider fails
+
+What a failing provider does to a read depends on the `HybridCache` behind it, and holds for every set: enum, table
+or scoped.
+
+- **While a set is cached**, the provider is not asked, so a database outage goes unnoticed until the entry expires.
+- **Microsoft's `HybridCache`** has no fail-safe. Once the entry has expired, the next read asks the provider, and its
+  exception fails the request (a `500` from the endpoint). No stale set is served.
+- **FusionCache with fail-safe on** keeps the last good set past its expiry and serves it when the provider throws,
+  so clients keep their dropdowns and their ETag through the outage:
+
+```csharp
+builder.Services.AddFusionCache()
+    .WithDefaultEntryOptions(options =>
+    {
+        options.IsFailSafeEnabled = true;
+        options.FailSafeMaxDuration = TimeSpan.FromHours(12);   // how long a stale set may stand in
+    })
+    .AsHybridCache();
+```
+
+`CacheDuration` still decides when the provider is asked again; fail-safe only decides what happens when that ask
+fails.
 
 ## Several servers
 

@@ -71,6 +71,7 @@ export function provideLookups(options: LookupsOptions): EnvironmentProviders;
 export class ScopedLookupStore<K extends string = string> {
     constructor(http: HttpClient, url: string, currentScope: () => string | null);
     entries(key: K): readonly LookupEntry[];
+    enumOptions<T extends string = string>(key: K): readonly LookupOption<T>[];
     readonly error: Signal<unknown>;
     forget(...keys: K[]): void;
     label(key: K, value: string | number | null | undefined, fallback?: string): string;
