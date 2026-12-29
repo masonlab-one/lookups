@@ -17,11 +17,29 @@ in `PublicAPI.*.txt`) needs a new major version.
   `AddEnum` and `EnumLookups.From` have a new optional parameter.
 - `ILookups.InvalidateScopeAsync(scope)` evicts every scoped set of one scope, whatever its key, such as when the
   scope's owner is deleted.
+- `MapLookups` and `MapScopedLookups` take `LookupEndpointOptions`: a `NamePrefix` for the operation names, `Tags`,
+  and a `Refused` hook that answers an unknown key, malformed keys or no scope in your own shape.
+- `EvictTableOn<TEntity>(key)` (EntityFrameworkCore): a table set whose query or projection reads another table is
+  also evicted when rows of that table change.
+
+### Changed
+
+- `AddScope(Func<IServiceProvider, string?>)` runs the function on every read instead of once per service scope, so a
+  job that works through several tenants in one service scope reads each tenant's sets.
+
+### Fixed
+
+- `InvalidateScopedAsync(key, scope)` removed the set by key, so when another server had just read the set and was
+  still writing it to the distributed cache, that late write brought the old set back until it expired (one hour by
+  default). Each scoped set now carries a tag of its own and is evicted by tag, like every other eviction, which also
+  rejects such a late write; sets cached before the upgrade are removed by key as well.
 
 ### Documentation
 
-- The caching guide says that eviction reaches other servers eventually, and how to make FusionCache wait for its
-  distributed cache and backplane when a caller needs to.
+- The caching guide says when an eviction has reached the distributed cache and when other servers' memory copies
+  follow, and how to make FusionCache wait for its backplane when a caller needs to. It also covers evicting from a
+  message handler.
+- Table sets: a set that reads another table. Catalogue: endpoint names, tags and refusals of your own.
 
 ## [0.3.0] - 2026-12-28
 

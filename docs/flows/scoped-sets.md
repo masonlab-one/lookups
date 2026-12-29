@@ -49,7 +49,8 @@ flowchart LR
     P --> A[200 with an ETag over the asked sets]
 ```
 
-- `AddScope(Func<IServiceProvider, string?>)` reads the scope from the request's services. `AddScope<TScope>()`
+- `AddScope(Func<IServiceProvider, string?>)` reads the scope from the request's services, again on every read, so a
+  background job that works through several tenants in one service scope reads each tenant's sets. `AddScope<TScope>()`
   registers a class of your own that implements `ILookupScope`, for when the logic needs its own dependencies.
 - **Take the scope from something the user cannot forge**: a claim in the token, or a membership your app checked.
   The package trusts whatever `Current` returns; a raw request header would let any caller read another tenant's sets.

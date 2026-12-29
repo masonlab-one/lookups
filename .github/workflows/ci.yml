@@ -9,6 +9,19 @@ jobs:
   # The job name is the required status check in the branch ruleset: keep it `dotnet`.
   dotnet:
     runs-on: ubuntu-latest
+    # Redis for the eviction race test against a real shared cache. Pulled from the ECR mirror of the official image.
+    services:
+      redis:
+        image: public.ecr.aws/docker/library/redis:8
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      LOOKUPS_TEST_REDIS: localhost:6379
     steps:
       - uses: actions/checkout@v7
       - name: Package links point at the docs site

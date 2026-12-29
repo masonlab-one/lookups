@@ -10,11 +10,16 @@ import { LOOKUPS_CONFIG } from './lookups-config';
  * Get it with `injectLookups<YourKeys>()` to type the keys. A signal view of `LookupClient` from `@masonlab/lookups`.
  */
 export class LookupStore<K extends string = string> {
-  /** The application's one store. */
+  /** The store of the injector `provideLookups()` was given to: the application's, or a lazy route's own. */
   static readonly token = new InjectionToken<LookupStore>('LookupStore', {
     providedIn: 'root',
-    factory: () => new LookupStore(inject(HttpClient), inject(LOOKUPS_CONFIG).url),
+    factory: () => LookupStore.fromConfig(),
   });
+
+  /** Builds a store from the nearest `provideLookups()` options. Call it in an injection context. */
+  static fromConfig(): LookupStore {
+    return new LookupStore(inject(HttpClient), inject(LOOKUPS_CONFIG).url);
+  }
 
   private readonly client: LookupClient<K>;
   // Bumped on every change the client reports, so the signals below recompute.

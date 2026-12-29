@@ -20,19 +20,22 @@ import { LOOKUPS_CONFIG } from './lookups-config';
  * `injectScopedLookups<YourKeys>()`. A signal view of `ScopedLookupClient` from `@masonlab/lookups`.
  */
 export class ScopedLookupStore<K extends string = string> {
-  /** The application's one store. */
+  /** The store of the injector `provideLookups()` was given to: the application's, or a lazy route's own. */
   static readonly token = new InjectionToken<ScopedLookupStore>('ScopedLookupStore', {
     providedIn: 'root',
-    factory: () => {
-      const config = inject(LOOKUPS_CONFIG);
-      if (!config.scopedUrl || !config.scope) {
-        throw new Error('ScopedLookupStore needs scopedUrl and scope in provideLookups().');
-      }
-      const injector = inject(Injector);
-      const scope = config.scope;
-      return new ScopedLookupStore(inject(HttpClient), config.scopedUrl, () => runInInjectionContext(injector, scope));
-    },
+    factory: () => ScopedLookupStore.fromConfig(),
   });
+
+  /** Builds a store from the nearest `provideLookups()` options. Call it in an injection context. */
+  static fromConfig(): ScopedLookupStore {
+    const config = inject(LOOKUPS_CONFIG);
+    if (!config.scopedUrl || !config.scope) {
+      throw new Error('ScopedLookupStore needs scopedUrl and scope in provideLookups().');
+    }
+    const injector = inject(Injector);
+    const scope = config.scope;
+    return new ScopedLookupStore(inject(HttpClient), config.scopedUrl, () => runInInjectionContext(injector, scope));
+  }
 
   private readonly client: ScopedLookupClient<K>;
   // Bumped on every change the client reports, so the signals below recompute.

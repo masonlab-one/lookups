@@ -125,6 +125,22 @@ await tables.InvalidateAsync<Country>(cancellationToken);
 
 `KeysFor<TEntity>()` lists the keys that `InvalidateAsync<TEntity>()` would evict.
 
+### A set that reads another table
+
+When a set's query or projection reads a second table, such as country names from a translation table, a save to
+that table should evict the set too. Name it once per further entity type:
+
+```csharp
+builder.Services.AddLookups()
+    .AddTableEntries<AppDbContext, Country>(
+        "countries",
+        country => new LookupEntry(country.Id.ToString(), country.Code, country.Translations.First().Name, null))
+    .EvictTableOn<CountryTranslation>("countries");
+```
+
+The interceptor then evicts `countries` when a `CountryTranslation` row changes in `AppDbContext`, and
+`InvalidateAsync<CountryTranslation>()` evicts it as well.
+
 ## Several servers
 
 Eviction goes through `ILookups.InvalidateAsync`, so it reaches other servers exactly as described in

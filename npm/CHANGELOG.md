@@ -9,6 +9,13 @@ All notable changes to `@masonlab/ng-lookups` are recorded here. The format foll
 ### Added
 
 - Re-exports `isRetiredLookup`.
+- `LookupStore.fromConfig()` and `ScopedLookupStore.fromConfig()` build a store from the nearest `provideLookups()`
+  options.
+
+### Fixed
+
+- `provideLookups()` in a lazy route's `providers` failed with no provider for `LOOKUPS_CONFIG`, because the stores
+  were only built at the root. It now provides both stores itself, so the route gets its own, from its own options.
 
 ### Changed
 

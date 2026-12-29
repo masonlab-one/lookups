@@ -20,7 +20,7 @@ Namespace `MasonLab.Lookups`.
 | `AddProvider<TProvider>(ServiceLifetime lifetime = Singleton)` | Adds an `ILookupProvider`. Use `Scoped` for one that uses a scoped `DbContext`. |
 | `AddScopedProvider<TProvider>(ServiceLifetime lifetime = Scoped)` | Adds an `IScopedLookupProvider`. |
 | `AddScope<TScope>()` | Registers an `ILookupScope`. Replaces any scope registered before. |
-| `AddScope(Func<IServiceProvider, string?> current)` | Names the scope with a function of the request's services. |
+| `AddScope(Func<IServiceProvider, string?> current)` | Names the scope with a function of the request's services, run again on every read, so one service scope can serve several tenants in turn. |
 | `Services` | The service collection. |
 
 ### LookupOptions
@@ -96,8 +96,10 @@ Namespace `MasonLab.Lookups.EntityFrameworkCore`. See [Table sets](flows/table-s
 | --- | --- |
 | `AddTable<TContext, TEntity>(string key, Expression<Func<TEntity, object?>> value, Expression<Func<TEntity, string?>> name, Expression<Func<TEntity, string?>> label, Func<IQueryable<TEntity>, IQueryable<TEntity>>? query = null)` | Serves `TEntity` rows of `TContext` as the set `key`, one entry per row. Unordered queries are ordered by name, then value. Registers `ITableLookups` (scoped). Throws `ArgumentException` for a malformed key. |
 | `AddTableEntries<TContext, TEntity>(string key, Expression<Func<TEntity, LookupEntry>> select, Func<IQueryable<TEntity>, IQueryable<TEntity>>? query = null)` | The same with a projection of your own, for entries with attributes. |
+| `EvictTableOn<TEntity>(string key)` | Also evicts the table set `key` when `TEntity` rows change in its context, for a set whose query or projection reads another table. Once per further type. |
 
-A key registered twice, ignoring case, throws `InvalidOperationException` at first use.
+A key registered twice, ignoring case, or an `EvictTableOn` key no table set has, throws `InvalidOperationException`
+at first use.
 
 ### LookupDbContextOptionsBuilderExtensions
 
@@ -109,7 +111,7 @@ A key registered twice, ignoring case, throws `InvalidOperationException` at fir
 
 | Member | What it does |
 | --- | --- |
-| `KeysFor<TEntity>()` | The keys of every table set over `TEntity` or one of its base types, ordered. |
+| `KeysFor<TEntity>()` | The keys of every table set over `TEntity` or one of its base types, or naming it with `EvictTableOn`, ordered. |
 | `InvalidateAsync<TEntity>(ct)` | Evicts those sets. For `ExecuteUpdate`, `ExecuteDelete`, raw SQL and saves inside a transaction of a non-relational provider. |
 
 ## MasonLab.Lookups.AspNetCore
@@ -119,14 +121,17 @@ Namespace `MasonLab.Lookups.AspNetCore`.
 | Member | What it does |
 | --- | --- |
 | `MapLookups(this IEndpointRouteBuilder endpoints, string pattern = "lookups")` | Maps `GET {pattern}` (operation `GetLookups`) and `GET {pattern}/{keys}` (`GetLookupSets`), tagged `Lookups`. Returns the group, for `RequireAuthorization()` and the like. |
-| `MapScopedLookups(this IEndpointRouteBuilder endpoints, string pattern = "scoped-lookups")` | Maps `GET {pattern}/{keys}` (`GetScopedLookupSets`). |
+| `MapScopedLookups(this IEndpointRouteBuilder endpoints, string pattern = "scoped-lookups")` | Maps `GET {pattern}/{keys}` (`GetScopedLookupSets`), tagged `ScopedLookups`. |
+| `MapLookups(endpoints, pattern, Action<LookupEndpointOptions> configure)`, `MapScopedLookups(endpoints, pattern, configure)` | The same, with names, tags and refusals set by `configure`. |
+| `LookupEndpointOptions` | `NamePrefix` (put in front of each operation name, to map the endpoints twice), `Tags` (null keeps the default, empty leaves them untagged), `Refused` (`Func<HttpContext, LookupResult, IResult>` answering an unknown key, malformed keys or no scope; null keeps the problem details). |
 | `AddLookupKeys(this OpenApiOptions options)` | Lists every key as an enum on `LookupSet.key` in the OpenAPI document. |
 | `AddLookupKeys<T>(this OpenApiOptions options, string property)` | Lists every key as an enum on `property` (its JSON name) of your own type `T`. Call once per type. |
 | `LookupKeySchemaTransformer` | The transformer `AddLookupKeys` adds. |
 
 Every answer carries `ETag` and `Cache-Control: private, max-age=0, must-revalidate`, so browsers and proxies keep a
 copy but always ask before using it. `If-None-Match` is compared weakly, so `W/"..."` from a compressing proxy still
-matches. Refusals are problem details with a `code` extension holding the `LookupError` name.
+matches. Refusals are problem details with a `code` extension holding the `LookupError` name, written through
+`IProblemDetailsService` when the app registers one, unless `Refused` answers them.
 
 ### Fit the endpoints into your app
 
@@ -182,11 +187,11 @@ Re-exports the types and the three helpers above.
 
 | Export | What it does |
 | --- | --- |
-| `provideLookups(options)` | Registers the config and the start-up load. Options: `url`, `scopedUrl`, `scope`, `loadWhen`, `loadOnStart`. |
+| `provideLookups(options)` | Registers the config, both stores and the start-up load. Options: `url`, `scopedUrl`, `scope`, `loadWhen`, `loadOnStart`. In a lazy route's `providers`, the route gets its own stores from its own options. |
 | `injectLookups<K>()` | The `LookupStore`. |
 | `injectScopedLookups<K>()` | The `ScopedLookupStore`. Throws when `scopedUrl` or `scope` is missing. |
-| `LookupStore` | `load()`, `entries`, `label`, `options`, `enumOptions`; signals `loaded`, `error`, `eTag`, `keys`. |
-| `ScopedLookupStore` | `load(...keys)`, `entries`, `label`, `options`, `enumOptions`, `forget(...keys)`, `reset(scope)`; signals `scope`, `error`. |
+| `LookupStore` | `fromConfig()` builds one from the nearest options; `load()`, `entries`, `label`, `options`, `enumOptions`; signals `loaded`, `error`, `eTag`, `keys`. |
+| `ScopedLookupStore` | `fromConfig()`; `load(...keys)`, `entries`, `label`, `options`, `enumOptions`, `forget(...keys)`, `reset(scope)`; signals `scope`, `error`. |
 | `httpClientTransport(http)` | A `LookupTransport` over `HttpClient`; the stores use it. |
 | `LOOKUPS_CONFIG` | The injection token holding the options. |
 | `LookupsOptions` | The options type. |
