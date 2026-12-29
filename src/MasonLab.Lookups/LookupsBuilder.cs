@@ -70,11 +70,14 @@ public sealed class LookupsBuilder
         return this;
     }
 
-    /// <summary>Names the current scope with a function of the request's services, such as the user's organization claim.</summary>
+    /// <summary>
+    /// Names the current scope with a function of the request's services, such as the user's organization claim. The
+    /// function runs on every read, so a job that switches tenant within one service scope reads each tenant's sets.
+    /// </summary>
     public LookupsBuilder AddScope(Func<IServiceProvider, string?> current)
     {
         ArgumentNullException.ThrowIfNull(current);
-        Services.Replace(ServiceDescriptor.Scoped<ILookupScope>(services => new DelegateLookupScope(current(services))));
+        Services.Replace(ServiceDescriptor.Scoped<ILookupScope>(services => new DelegateLookupScope(services, current)));
         return this;
     }
 }

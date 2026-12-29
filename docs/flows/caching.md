@@ -31,7 +31,7 @@ enum-only catalogues, which are computed in memory.
 | Set | Cache key | Tags |
 | --- | --- | --- |
 | Shared set `priority` | `lookups:set:priority` | `lookups:set:priority`, `lookups:all` |
-| Scoped set `team` for `org-7` | `lookups:scope:org-7:team` | `lookups:scoped:team`, `lookups:scope:org-7`, `lookups:all` |
+| Scoped set `team` for `org-7` | `lookups:scope:org-7:team` | `lookups:scope:org-7:team`, `lookups:scoped:team`, `lookups:scope:org-7`, `lookups:all` |
 
 Set keys are lower-cased; the scope is used as given. Each set is cached as its entries, not as a whole catalogue,
 so one changed set never throws away the others. The catalogue and its ETag are rebuilt from the cached sets on each
@@ -63,6 +63,10 @@ sequenceDiagram
 | `InvalidateScopedAsync("team")` | The `team` set of every organization. |
 | `InvalidateScopeAsync("org-7")` | Every scoped set of organization `org-7`, whatever its key, such as when the organization is deleted. Shared sets and other organizations keep theirs. |
 | `InvalidateAllAsync()` | Every cached set, shared and scoped, of every organization, such as after a bulk import. |
+
+Every call evicts by tag. From a message handler or a background job, take `ILookups` from the container like any
+scoped service: as a handler parameter (Wolverine and MassTransit inject it), or from a scope you create in a hosted
+service.
 
 Table sets registered with `AddTable` are evicted for you when a `SaveChanges` changes their rows (see
 [Table sets](table-sets.md)).
@@ -100,24 +104,20 @@ tag reaches the other servers only when your `HybridCache` implementation spread
 backplane. Without that, other servers serve the old set until `CacheDuration` passes, and clients holding the old
 ETag get the new one after that.
 
-Eviction reaches the other servers eventually, not by the time `InvalidateAsync` returns. FusionCache, for one, can
-finish its distributed cache and backplane work in the background, so for a moment another server can still read the
-old set. When a caller has to know the other servers see the change, such as a test or a write that is read back on
-another node at once, have FusionCache wait for that work:
+Every eviction call has reached the distributed cache by the time it returns, also with FusionCache's
+`AllowBackgroundDistributedCacheOperations` on, so a server that misses its memory cache right after reads the new
+set. What can lag is another server's own memory copy: it drops the set only when the backplane message arrives, and
+FusionCache sends that in the background by default. When a caller has to know every server sees the change, such as
+a test or a write that is read back on another node at once, have FusionCache wait for the backplane too:
 
 ```csharp
 builder.Services.AddFusionCache()
-    .WithDefaultEntryOptions(options =>
-    {
-        options.AllowBackgroundDistributedCacheOperations = false;   // wait for the distributed cache
-        options.AllowBackgroundBackplaneOperations = false;          // and for the backplane message
-    })
+    .WithDefaultEntryOptions(options => options.AllowBackgroundBackplaneOperations = false)
     .AsHybridCache();
 ```
 
-Leave `DistributedCacheSoftTimeout` unset too: a soft timeout hands the rest of the work to the background. That makes
-every write and eviction wait for the network, so keep the defaults unless you need it. Even then, another
-server's own memory cache drops the set only when the backplane message arrives.
+That makes every write and eviction wait for the network, so keep the default unless you need it. Even then, the
+other servers drop their copy when the message reaches them, not when it is sent.
 
 ## Previous and next
 

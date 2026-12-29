@@ -9,8 +9,8 @@ internal static class LookupResponses
     /// <summary>The cache header: the response is per user (authenticated), and is revalidated on every use.</summary>
     public const string CacheControl = "private, max-age=0, must-revalidate";
 
-    public static IResult From(HttpContext http, LookupResult result) =>
-        result.IsSuccess ? From(http, result.Catalogue!) : Problem(result);
+    public static IResult From(HttpContext http, LookupResult result, LookupEndpointOptions options) =>
+        result.IsSuccess ? From(http, result.Catalogue!) : options.Refused?.Invoke(http, result) ?? Problem(result);
 
     /// <summary>
     /// 200 with the catalogue and its ETag, or 304 when <c>If-None-Match</c> already names it. The comparison is weak

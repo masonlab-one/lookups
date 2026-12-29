@@ -114,6 +114,9 @@ internal sealed class Lookups(
         }
         else
         {
+            // By tag, like every other eviction, so it reaches the distributed cache before returning. The removal by
+            // key also covers an entry cached before the entry carried that tag.
+            await _cache.RemoveByTagAsync(ScopedEntryKey(key, scope), cancellationToken);
             await _cache.RemoveAsync(ScopedEntryKey(key, scope), cancellationToken);
         }
     }
@@ -181,7 +184,7 @@ internal sealed class Lookups(
             (provider, key, scope),
             static async (state, token) => (LookupEntry[])[.. await state.provider.GetEntriesAsync(state.key, state.scope, token)],
             EntryOptions(),
-            [ScopedSetTag(key), ScopeTag(scope), AllTag()],
+            [ScopedEntryKey(key, scope), ScopedSetTag(key), ScopeTag(scope), AllTag()],
             cancellationToken);
         return entries;
     }

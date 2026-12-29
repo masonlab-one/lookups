@@ -1,1 +1,2 @@
 #nullable enable
+static MasonLab.Lookups.EntityFrameworkCore.TableLookupsBuilderExtensions.EvictTableOn<TEntity>(this MasonLab.Lookups.LookupsBuilder! builder, string! key) -> MasonLab.Lookups.LookupsBuilder!

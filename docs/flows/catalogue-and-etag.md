@@ -67,6 +67,27 @@ Scoped sets work the same way, per scope (see [Scoped sets](scoped-sets.md)).
 
 Repeated keys are not an error: `priority,Priority` returns the set once.
 
+## Names, tags and refusals of your own
+
+The endpoints are named `GetLookups`, `GetLookupSets` and `GetScopedLookupSets`, and tagged `Lookups` and
+`ScopedLookups`. Pass options to change that, such as to map the catalogue twice, or to answer a refusal in your API's
+own error shape:
+
+```csharp
+app.MapLookups("api/lookups");
+app.MapLookups("api/admin/lookups", options =>
+{
+    options.NamePrefix = "Admin";                 // AdminGetLookups, AdminGetLookupSets
+    options.Tags = ["Admin"];                     // [] leaves the endpoints untagged
+    options.Refused = (http, result) => Results.Json(
+        new ApiError(result.Error.ToString(), result.Describe()),
+        statusCode: result.Error == LookupError.UnknownKey ? 404 : 400);
+});
+```
+
+Without `Refused`, the problem details above are written through `IProblemDetailsService` when the app registers one
+(`AddProblemDetails()`), so its `CustomizeProblemDetails` already applies to them.
+
 ## Previous and next
 
 - Previous: [Getting started](../getting-started.md)

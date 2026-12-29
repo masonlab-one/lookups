@@ -199,6 +199,40 @@ public sealed class TableLookupTests
     }
 
     [Fact]
+    public async Task A_further_entity_named_with_EvictTableOn_evicts_the_set()
+    {
+        await using var shop = new Shop((lookups, shop) =>
+        {
+            Shop.Countries(lookups, shop);
+            lookups.EvictTableOn<Note>("Countries");
+        });
+        await shop.CatalogueAsync();
+
+        await shop.SaveAsync(context => context.Notes.Add(new Note { Text = "a translation changed" }));
+        await shop.CatalogueAsync();
+        await using var scope = shop.Services.CreateAsyncScope();
+
+        Assert.Equal(2, shop.CountryReads);
+        Assert.Equal(["countries"], scope.ServiceProvider.GetRequiredService<ITableLookups>().KeysFor<Note>());
+    }
+
+    [Fact]
+    public async Task EvictTableOn_for_a_key_with_no_table_set_is_refused_at_first_use()
+    {
+        await using var shop = new Shop(
+            (lookups, shop) =>
+            {
+                Shop.Countries(lookups, shop);
+                lookups.EvictTableOn<Note>("cities");
+            },
+            invalidation: false);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(shop.CatalogueAsync);
+
+        Assert.Contains("'cities'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task KeysFor_names_the_sets_over_an_entity_and_its_base_types()
     {
         await using var shop = new Shop((lookups, shop) =>

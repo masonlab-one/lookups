@@ -97,6 +97,35 @@ export class AssignTask {
   the old scope is ignored, so one organization's teams never show in another's form.
 - `forget(...keys)` drops sets so the next `load` fetches them again, after the page itself changed their rows.
 
+## A lazy route with its own lookups
+
+`provideLookups()` can also go in a lazy route's `providers`, such as an admin area served by another API. The route
+then gets its own stores, built from its own options, and its components inject them as usual:
+
+```ts
+export const routes: Routes = [
+  {
+    path: 'admin',
+    providers: [provideLookups({ url: '/api/admin/lookups', loadWhen: () => inject(Session).isAdmin() })],
+    loadChildren: () => import('./admin/routes'),
+  },
+];
+```
+
+## Testing components
+
+Give the component the real stores and answer their requests with `HttpTestingController`:
+
+```ts
+TestBed.configureTestingModule({
+  providers: [provideHttpClient(), provideHttpClientTesting(), provideLookups({ url: '/api/lookups', loadOnStart: false })],
+});
+const http = TestBed.inject(HttpTestingController);
+const loading = TestBed.runInInjectionContext(() => injectLookups()).load();
+http.expectOne('/api/lookups').flush({ eTag: '"1"', sets: [{ key: 'colour', entries: [{ value: '1', name: 'Red', label: 'Red' }] }] });
+await loading;
+```
+
 ## Previous and next
 
 - Previous: [Caching and eviction](caching.md)

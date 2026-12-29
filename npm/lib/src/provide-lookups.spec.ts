@@ -1,9 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { inject, signal } from '@angular/core';
+import { EnvironmentInjector, createEnvironmentInjector, inject, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { injectLookups } from './inject-lookups';
+import { injectScopedLookups } from './inject-scoped-lookups';
 import { provideLookups } from './provide-lookups';
 
 class Session {
@@ -47,5 +48,26 @@ describe('provideLookups', () => {
     TestBed.runInInjectionContext(() => injectLookups());
     await TestBed.inject(Router).navigateByUrl('/home');
     http.expectNone('/api/lookups');
+  });
+});
+
+describe('provideLookups in route providers', () => {
+  it('gives the route its own stores, read from its own options', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const route = createEnvironmentInjector(
+      [provideLookups({ url: '/api/admin-lookups', scopedUrl: '/api/admin-scoped', scope: () => 'org-1' })],
+      TestBed.inject(EnvironmentInjector),
+    );
+    const http = TestBed.inject(HttpTestingController);
+
+    const store = runInInjectionContext(route, () => injectLookups());
+    const scoped = runInInjectionContext(route, () => injectScopedLookups());
+    const loading = store.load();
+    http.expectOne('/api/admin-lookups').flush({ eTag: '"1"', sets: [] });
+    await loading;
+
+    expect(store.eTag()).toBe('"1"');
+    expect(scoped.scope()).toBe('org-1');
+    route.destroy();
   });
 });

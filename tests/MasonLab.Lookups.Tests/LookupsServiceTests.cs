@@ -182,6 +182,26 @@ public sealed class LookupsServiceTests
     }
 
     [Fact]
+    public async Task The_scope_function_is_read_on_every_use_within_one_service_scope()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IScopedLookupProvider, TeamProvider>();
+        string? current = "org-1";
+        services.AddLookups().AddScope(_ => current);
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var lookups = scope.ServiceProvider.GetRequiredService<ILookups>();
+        var cancellation = TestContext.Current.CancellationToken;
+
+        var one = await lookups.GetScopedSetsAsync(["team"], cancellation);
+        current = "org-2";
+        var two = await lookups.GetScopedSetsAsync(["team"], cancellation);
+
+        Assert.Equal("team-org-1", one.Catalogue!.Sets[0].Entries[0].Name);
+        Assert.Equal("team-org-2", two.Catalogue!.Sets[0].Entries[0].Name);
+    }
+
+    [Fact]
     public async Task Scoped_keys_are_checked_before_the_scope()
     {
         using var provider = Build(lookups => lookups.AddScopedProvider<TeamProvider>().AddScope<TestScope>());

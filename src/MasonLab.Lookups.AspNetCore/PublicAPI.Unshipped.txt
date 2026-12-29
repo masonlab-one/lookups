@@ -1,1 +1,11 @@
 #nullable enable
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions.LookupEndpointOptions() -> void
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions.NamePrefix.get -> string?
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions.NamePrefix.set -> void
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions.Refused.get -> System.Func<Microsoft.AspNetCore.Http.HttpContext!, MasonLab.Lookups.LookupResult!, Microsoft.AspNetCore.Http.IResult!>?
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions.Refused.set -> void
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>?
+MasonLab.Lookups.AspNetCore.LookupEndpointOptions.Tags.set -> void
+static MasonLab.Lookups.AspNetCore.LookupEndpointRouteBuilderExtensions.MapLookups(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern, System.Action<MasonLab.Lookups.AspNetCore.LookupEndpointOptions!>! configure) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static MasonLab.Lookups.AspNetCore.LookupEndpointRouteBuilderExtensions.MapScopedLookups(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern, System.Action<MasonLab.Lookups.AspNetCore.LookupEndpointOptions!>! configure) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!

@@ -43,6 +43,13 @@ cd npm && npm ci && npm test && npm run lint && npm run build
 The .NET build treats warnings as errors, and `dotnet format --verify-no-changes` must be clean. In `npm/`,
 `npm run format:check`, `npm run typecheck`, `npm run api` and `npm run lint:package` must pass too.
 
+One eviction test also runs against Redis when `LOOKUPS_TEST_REDIS` names a server; CI always sets it:
+
+```sh
+docker run -d --rm -p 6379:6379 redis:8
+LOOKUPS_TEST_REDIS=localhost:6379 dotnet test
+```
+
 ## Releasing (maintainers)
 
 The full release flow, with the checks each step runs, is in [RELEASING.md](https://github.com/masonlab-one/lookups/blob/main/RELEASING.md).

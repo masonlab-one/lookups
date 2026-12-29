@@ -59,6 +59,7 @@ export class LookupStore<K extends string = string> {
     enumOptions<T extends string = string>(key: K): readonly LookupOption<T>[];
     readonly error: Signal<unknown>;
     readonly eTag: Signal<string | null>;
+    static fromConfig(): LookupStore;
     readonly keys: Signal<readonly K[]>;
     label(key: K, value: string | number | null | undefined, fallback?: string): string;
     load(): Promise<void>;
@@ -77,6 +78,7 @@ export class ScopedLookupStore<K extends string = string> {
     enumOptions<T extends string = string>(key: K): readonly LookupOption<T>[];
     readonly error: Signal<unknown>;
     forget(...keys: K[]): void;
+    static fromConfig(): ScopedLookupStore;
     label(key: K, value: string | number | null | undefined, fallback?: string): string;
     load(...keys: K[]): Promise<void>;
     options(key: K): readonly LookupOption[];

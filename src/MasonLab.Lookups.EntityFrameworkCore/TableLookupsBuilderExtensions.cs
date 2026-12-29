@@ -71,4 +71,20 @@ public static class TableLookupsBuilderExtensions
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<ILookupProvider, TableLookupProvider>());
         return builder;
     }
+
+    /// <summary>
+    /// Also evicts the table set <paramref name="key"/> when <typeparamref name="TEntity"/> rows change in the set's
+    /// context, for a set whose query or projection reads another table, such as a translation or join table. Call it
+    /// once per further entity type; the set must be registered with <c>AddTable</c> or <c>AddTableEntries</c>.
+    /// </summary>
+    /// <param name="builder">The builder <c>AddLookups()</c> returned.</param>
+    /// <param name="key">The key of a table set.</param>
+    public static LookupsBuilder EvictTableOn<TEntity>(this LookupsBuilder builder, string key)
+        where TEntity : class
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        builder.Services.AddSingleton(new TableLookupDependency(key, typeof(TEntity)));
+        return builder;
+    }
 }
