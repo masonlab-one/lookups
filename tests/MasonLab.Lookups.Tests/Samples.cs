@@ -12,6 +12,19 @@ public enum Colour
     Navy = Blue,
 }
 
+public enum Severity
+{
+    Low = 1,
+
+    [Obsolete("Renamed to Low.")]
+    Minor = Low,
+
+    [Obsolete("Retired.")]
+    Critical = 9,
+
+    High = 2,
+}
+
 public enum FileKind
 {
     Csv,

@@ -16,4 +16,13 @@ public sealed class LookupOptions
     /// <c>valuesByName</c> argument keeps that choice.
     /// </summary>
     public bool EnumValuesByName { get; set; }
+
+    /// <summary>
+    /// Keeps retired enum members (<see cref="ObsoleteAttribute"/>, or matching <c>isRetired</c>) in their sets, marked
+    /// with the attribute <c>"retired": "true"</c>: rows that still hold a retired value show its label, and the client
+    /// packages leave the member out of their options. Off by default, so retired members are left out. Turn it on
+    /// only once the clients are on a version that reads the mark. A set registered with its own <c>keepRetired</c>
+    /// argument keeps that choice.
+    /// </summary>
+    public bool KeepRetiredEnumMembers { get; set; }
 }

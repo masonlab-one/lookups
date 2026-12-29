@@ -36,6 +36,12 @@ public interface ILookups
     /// <summary>Evicts a scoped set for <paramref name="scope"/>, or for every scope when it is null.</summary>
     Task InvalidateScopedAsync(string key, string? scope = null, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Evicts every scoped set of <paramref name="scope"/>, whatever its key, such as when the scope's owner is deleted.
+    /// Shared sets and other scopes keep theirs.
+    /// </summary>
+    Task InvalidateScopeAsync(string scope, CancellationToken cancellationToken = default);
+
     /// <summary>Evicts every cached set, shared and scoped, for every scope, such as after a bulk import.</summary>
     Task InvalidateAllAsync(CancellationToken cancellationToken = default);
 }

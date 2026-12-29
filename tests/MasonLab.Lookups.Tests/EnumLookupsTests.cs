@@ -27,6 +27,29 @@ public sealed class EnumLookupsTests
     }
 
     [Fact]
+    public void Kept_retired_members_are_marked_and_keep_their_own_attributes()
+    {
+        var entries = EnumLookups.From<Colour>(
+            isRetired: colour => colour == Colour.Red,
+            attributes: colour => colour == Colour.Red ? new Dictionary<string, string> { ["hex"] = "#f00" } : null,
+            keepRetired: true);
+
+        Assert.Equal(["Green", "Purple", "Red", "Blue", "Navy"], entries.Select(entry => entry.Name));
+        Assert.Equal(["Purple", "Red"], entries.Where(EnumLookups.IsRetired).Select(entry => entry.Name));
+        Assert.Equal("#f00", entries[2].Attributes!["hex"]);
+        Assert.Null(entries[0].Attributes);
+    }
+
+    [Fact]
+    public void An_obsolete_alias_of_a_current_member_is_never_kept()
+    {
+        var entries = EnumLookups.From<Severity>(keepRetired: true);
+
+        Assert.Equal(["Low", "High", "Critical"], entries.Select(entry => entry.Name));
+        Assert.Equal(["Critical"], entries.Where(EnumLookups.IsRetired).Select(entry => entry.Name));
+    }
+
+    [Fact]
     public void Relabel_keeps_values_and_names()
     {
         var entries = EnumLookups.Relabel(EnumLookups.From<FileKind>(), new Dictionary<string, string> { ["Csv"] = "CSV" });

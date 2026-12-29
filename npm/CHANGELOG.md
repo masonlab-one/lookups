@@ -6,6 +6,15 @@ All notable changes to `@masonlab/ng-lookups` are recorded here. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- Re-exports `isRetiredLookup`.
+
+### Changed
+
+- `options` and `enumOptions` on `LookupStore` and `ScopedLookupStore` leave retired enum entries out; `label` still
+  finds them. Needs `@masonlab/lookups` 0.3.0.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

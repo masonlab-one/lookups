@@ -118,6 +118,15 @@ internal sealed class Lookups(
         }
     }
 
+    public async Task InvalidateScopeAsync(string scope, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(scope);
+        if (_cache is not null)
+        {
+            await _cache.RemoveByTagAsync(ScopeTag(scope), cancellationToken);
+        }
+    }
+
     public async Task InvalidateAllAsync(CancellationToken cancellationToken = default)
     {
         if (_cache is not null)

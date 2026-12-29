@@ -61,6 +61,7 @@ sequenceDiagram
 | `InvalidateAsync("country")` | The set `country`: the shared set, and a scoped set of that key for every organization. The catalogue ETag changes at the next read. |
 | `InvalidateScopedAsync("team", "org-7")` | The `team` set of organization `org-7` only. |
 | `InvalidateScopedAsync("team")` | The `team` set of every organization. |
+| `InvalidateScopeAsync("org-7")` | Every scoped set of organization `org-7`, whatever its key, such as when the organization is deleted. Shared sets and other organizations keep theirs. |
 | `InvalidateAllAsync()` | Every cached set, shared and scoped, of every organization, such as after a bulk import. |
 
 Table sets registered with `AddTable` are evicted for you when a `SaveChanges` changes their rows (see
@@ -98,6 +99,25 @@ With an L2 (distributed) cache behind `HybridCache`, a set read on one server is
 tag reaches the other servers only when your `HybridCache` implementation spreads it: FusionCache does with its
 backplane. Without that, other servers serve the old set until `CacheDuration` passes, and clients holding the old
 ETag get the new one after that.
+
+Eviction reaches the other servers eventually, not by the time `InvalidateAsync` returns. FusionCache, for one, can
+finish its distributed cache and backplane work in the background, so for a moment another server can still read the
+old set. When a caller has to know the other servers see the change, such as a test or a write that is read back on
+another node at once, have FusionCache wait for that work:
+
+```csharp
+builder.Services.AddFusionCache()
+    .WithDefaultEntryOptions(options =>
+    {
+        options.AllowBackgroundDistributedCacheOperations = false;   // wait for the distributed cache
+        options.AllowBackgroundBackplaneOperations = false;          // and for the backplane message
+    })
+    .AsHybridCache();
+```
+
+Leave `DistributedCacheSoftTimeout` unset too: a soft timeout hands the rest of the work to the background. That makes
+every write and eviction wait for the network, so keep the defaults unless you need it. Even then, another
+server's own memory cache drops the set only when the backplane message arrives.
 
 ## Previous and next
 

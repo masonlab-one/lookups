@@ -304,4 +304,55 @@ public sealed class LookupsServiceTests
         Assert.Equal(firstColour, catalogue.Find("colour")!.Entries[0].Value);
         Assert.Equal(firstFileKind, catalogue.Find("fileKind")!.Entries[0].Value);
     }
+
+    [Fact]
+    public async Task Invalidating_a_scope_evicts_its_sets_of_every_key_and_nothing_else()
+    {
+        var status = new CountingProvider("status");
+        var teams = new TeamProvider();
+        var services = new ServiceCollection();
+        services.AddHybridCache();
+        services.AddSingleton<ILookupProvider>(status);
+        services.AddSingleton<IScopedLookupProvider>(teams);
+        string? current = "org-1";
+        services.AddLookups().AddScope(_ => current);
+        await using var provider = services.BuildServiceProvider();
+        var cancellation = TestContext.Current.CancellationToken;
+
+        async Task ReadEverythingAsync()
+        {
+            await Lookups(provider).GetCatalogueAsync(cancellation);
+            foreach (var scope in new[] { "org-1", "org-2" })
+            {
+                current = scope;
+                await Lookups(provider).GetScopedSetsAsync(["team", "ledger"], cancellation);
+            }
+        }
+
+        await ReadEverythingAsync();
+        await Lookups(provider).InvalidateScopeAsync("org-1", cancellation);
+        await ReadEverythingAsync();
+
+        Assert.Equal((1, 6), (status.Reads, teams.Reads));
+    }
+
+    [Theory]
+    [InlineData(false, null, false)]
+    [InlineData(true, null, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, true)]
+    public async Task An_enum_set_keeps_retired_members_by_its_own_choice_or_the_option(
+        bool option, bool? colourChoice, bool purpleKept)
+    {
+        var services = new ServiceCollection();
+        services.AddLookups(options => options.KeepRetiredEnumMembers = option)
+            .AddEnum<Colour>("colour", keepRetired: colourChoice);
+        await using var provider = services.BuildServiceProvider();
+
+        var catalogue = await Lookups(provider).GetCatalogueAsync(TestContext.Current.CancellationToken);
+        var purple = catalogue.Find("colour")!.Entries.SingleOrDefault(entry => entry.Name == "Purple");
+
+        Assert.Equal(purpleKept, purple is not null);
+        Assert.True(purple is null || EnumLookups.IsRetired(purple));
+    }
 }

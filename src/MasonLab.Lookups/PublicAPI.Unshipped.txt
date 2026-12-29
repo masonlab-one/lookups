@@ -1,3 +1,11 @@
 #nullable enable
-*REMOVED*MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null) -> MasonLab.Lookups.LookupsBuilder!
-MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null, bool? valuesByName = null) -> MasonLab.Lookups.LookupsBuilder!
+*REMOVED*MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null, bool? valuesByName = null) -> MasonLab.Lookups.LookupsBuilder!
+MasonLab.Lookups.LookupsBuilder.AddEnum<TEnum>(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? labels = null, System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null, bool? valuesByName = null, bool? keepRetired = null) -> MasonLab.Lookups.LookupsBuilder!
+*REMOVED*static MasonLab.Lookups.EnumLookups.From<TEnum>(System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null) -> System.Collections.Generic.IReadOnlyList<MasonLab.Lookups.LookupEntry!>!
+static MasonLab.Lookups.EnumLookups.From<TEnum>(System.Func<TEnum, bool>? isRetired = null, System.Func<TEnum, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>? attributes = null, bool keepRetired = false) -> System.Collections.Generic.IReadOnlyList<MasonLab.Lookups.LookupEntry!>!
+const MasonLab.Lookups.EnumLookups.RetiredAttribute = "retired" -> string!
+static MasonLab.Lookups.EnumLookups.IsRetired(MasonLab.Lookups.LookupEntry! entry) -> bool
+MasonLab.Lookups.ILookups.InvalidateScopeAsync(string! scope, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Lookups.LookupOptions.KeepRetiredEnumMembers.get -> bool
+MasonLab.Lookups.LookupOptions.KeepRetiredEnumMembers.set -> void
+
