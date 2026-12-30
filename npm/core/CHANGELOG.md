@@ -6,6 +6,8 @@ All notable changes to `@masonlab/lookups` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Added
 
 - `isRetiredLookup(entry)`: whether an entry is a retired enum member the server kept only for its label
