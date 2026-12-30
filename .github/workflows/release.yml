@@ -11,6 +11,19 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # Same Redis service as ci.yml: the eviction race test needs it when CI is set.
+    services:
+      redis:
+        image: public.ecr.aws/docker/library/redis:8
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      LOOKUPS_TEST_REDIS: localhost:6379
     steps:
       - uses: actions/checkout@v7
         with:
