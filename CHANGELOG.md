@@ -7,6 +7,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - `LookupOptions.KeepRetiredEnumMembers` and `AddEnum(..., keepRetired: true | false)`: retired enum members
